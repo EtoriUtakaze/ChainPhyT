@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111015">
 <meta name="description" content="ChainPhyT：ChainBeeT 谱面游玩模拟器。导入 CBT，使用原版画面和自定义预设预览谱面。">
-<title>ChainPhyT v0.3.1</title>
+<title>ChainPhyT v0.3.2</title>
 <style>:root {color-scheme:dark;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-synthesis:none;color:#eeeaf3;background:#111015;--muted:#b2aabc;--border:#38313f;--accent:#f4c989;--panel:#1c1921;--control:#292331;}
 * {box-sizing:border-box;}[hidden] {display:none!important;}body {margin:0;}button,input,select {font:inherit;}button,select,.file-pick {cursor:pointer;}button,input,select {accent-color:var(--accent);}button:disabled,input:disabled,select:disabled {opacity:.45;cursor:default;}button,select,input[type=number],.file-pick {border:1px solid #514558;border-radius:7px;background:var(--control);color:#f5effa;min-height:44px;}button {padding:8px 16px;touch-action:manipulation;}button:hover:not(:disabled),.file-pick:hover {border-color:#bfa17b;}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {outline:2px solid var(--accent);outline-offset:3px;}button.primary,.file-pick.primary {background:#f2c88b;border-color:#f2c88b;color:#241a13;font-weight:650;}input[type=range] {display:block;width:100%;min-height:36px;margin:0;touch-action:pan-y;}select {width:100%;padding:8px 32px 8px 12px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23c7bccf' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}input[type=number] {min-width:0;width:72px;padding:6px 8px;text-align:right;}
 #preview-main {width:min(1420px,calc(100% - 48px));margin:0 auto;padding:24px 0 20px;}.app-header {display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:24px;}.brand {display:flex;align-items:baseline;gap:12px;min-width:0;}h1 {font-size:26px;letter-spacing:-.7px;margin:0;font-weight:750;}h1 span {color:var(--accent);font-weight:450;}.version {font-size:13px;color:var(--muted);}.file-pick {position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px 17px;font-size:15px;white-space:nowrap;}.file-pick input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}.file-pick:focus-within {outline:2px solid var(--accent);outline-offset:3px;}.file-pick:has(input:disabled) {opacity:.45;cursor:default;}.notice {font-size:15px;line-height:1.6;padding:12px 16px;background:#26202d;border:1px solid #514258;border-radius:8px;margin:0 0 14px;overflow-wrap:anywhere;}.error {color:#ffd1cd;background:#382126;border-color:#694047;}.track-bar {display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:92px;padding-bottom:20px;}.track-copy {min-width:0;}h2 {font-size:21px;line-height:1.45;margin:0 0 5px;overflow-wrap:anywhere;}#track-detail {font-size:14px;line-height:1.6;color:var(--muted);margin:0;overflow-wrap:anywhere;}.chart-field {display:grid;gap:6px;min-width:200px;max-width:40%;font-size:14px;color:var(--muted);}
@@ -37,12 +37,14 @@ html.chainmode-immersive body:-moz-full-screen {background:#000;}
 .immersive-position {position:absolute;z-index:20;right:calc(max(10px,env(safe-area-inset-right)) + 52px);top:max(10px,env(safe-area-inset-top));height:44px;min-height:44px;padding:0 12px;border:1px solid #ffe3b950;border-radius:8px;background:#141018bb;color:#ffe3b9;font-size:14px;}
 .position-panel {position:absolute;z-index:21;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 52px);width:min(280px,calc(100% - 20px));padding:12px;border:1px solid #ffe3b950;border-radius:8px;background:#141018f0;color:#f5effa;}
 .position-heading,.position-scale {display:flex;justify-content:space-between;gap:12px;}.position-heading {font-size:14px;}.position-heading output {color:#f4c989;font-variant-numeric:tabular-nums;}.position-panel input {display:block;width:100%;margin:12px 0 4px;min-height:32px;}.position-scale {font-size:12px;color:#c8bfce;}.position-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}.position-actions button {padding:6px 12px;font-size:14px;}
+
+.latency-actions {display:grid;grid-template-columns:1fr 1fr;gap:6px;}.latency-actions button {padding:8px 4px;font-size:13px;}.latency-help {margin:0;font-size:12px;line-height:1.5;}.latency-status {min-height:20px;font-variant-numeric:tabular-nums;}.latency-tap {width:100%;min-height:104px;border-color:var(--accent);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}.latency-track {position:relative;height:112px;overflow:hidden;border:1px solid var(--border);border-radius:7px;background:#15121b;}.latency-line {position:absolute;top:88px;left:12px;right:12px;height:2px;background:var(--accent);}.latency-note {position:absolute;top:-5px;left:calc(50% - 24px);width:48px;height:10px;border-radius:3px;background:#81baff;}#latency-apply {width:100%;}
 </style>
 </head>
 <body>
 <main id="preview-main">
   <header class="app-header">
-    <div class="brand"><h1>Chain<span>PhyT</span></h1><span class="version">v0.3.1</span></div>
+    <div class="brand"><h1>Chain<span>PhyT</span></h1><span class="version">v0.3.2</span></div>
     <label class="file-pick primary">导入 CBT<input id="cbt-file" type="file" aria-label="导入 CBT 谱面包" disabled></label>
   </header>
   <noscript><p class="notice error">此查看器未执行网页脚本。请在完整浏览器中打开网页地址，文件预览无法代替浏览器运行。</p></noscript>
@@ -108,6 +110,20 @@ html.chainmode-immersive body:-moz-full-screen {background:#000;}
         <label class="slider-label" for="preview-rate"><span>预览速度</span><span class="number-unit"><input id="preview-rate-number" type="number" min="0.50" max="2" step="0.05" value="1" aria-label="预览速度数值" disabled>×</span></label>
         <input id="preview-rate" type="range" min="0.50" max="2" step="0.05" value="1" aria-label="预览速度" disabled>
         <label class="switch-row">保持音高<input id="preserve-pitch" type="checkbox" role="switch" checked disabled></label>
+      </div></details>
+      <details id="latency-settings-panel" class="settings-section" open><summary>延迟设置与校准</summary><div class="section-content">
+        <label class="slider-label" for="visual-offset"><span>谱面显示偏移</span><span class="number-unit"><input id="visual-offset-number" type="number" min="-500" max="500" step="1" value="0" aria-label="谱面显示偏移毫秒" disabled>ms</span></label>
+        <input id="visual-offset" type="range" min="-500" max="500" step="1" value="0" aria-label="谱面显示偏移" disabled>
+        <p class="help latency-help">正值使 Note 晚到，负值使 Note 早到。</p>
+        <label class="slider-label" for="judgment-offset"><span>判定偏移</span><span class="number-unit"><input id="judgment-offset-number" type="number" min="-500" max="500" step="1" value="0" aria-label="判定偏移毫秒" disabled>ms</span></label>
+        <input id="judgment-offset" type="range" min="-500" max="500" step="1" value="0" aria-label="判定偏移" disabled>
+        <p class="help latency-help">经常 LATE 可增大，经常 EARLY 可减小。</p>
+        <div class="latency-actions"><button id="latency-start" type="button" disabled>跟拍校准</button><button id="latency-visual-test" type="button" disabled>视觉对齐</button><button id="latency-stop" type="button" disabled>停止</button><button id="latency-restore" type="button" disabled>恢复偏移</button></div>
+        <p class="help latency-help">先听 4 拍，再跟拍 24 次；跟拍时不播放按键音。建议值包含设备延迟与个人跟拍习惯。</p>
+        <button id="latency-tap" class="latency-tap" type="button" aria-label="跟随节拍点击此处，或按空格" hidden>跟随节拍点击此处</button>
+        <div id="latency-track" class="latency-track" role="img" aria-label="方块落到横线时应与节拍声重合" hidden><div class="latency-line"></div><span id="latency-note-0" class="latency-note" hidden></span><span id="latency-note-1" class="latency-note" hidden></span><span id="latency-note-2" class="latency-note" hidden></span></div>
+        <p id="latency-status" class="help latency-status" role="status" aria-live="polite">偏移默认 0 ms，自动保存在当前浏览器。</p>
+        <button id="latency-apply" type="button" hidden disabled>应用建议</button>
       </div></details>
       <details id="custom-preview-panel" class="settings-section" open><summary>自定义预览</summary><div class="section-content presets">
         <label>背景皮肤<select id="background-preset" aria-label="背景皮肤预设" disabled></select></label>
@@ -1991,6 +2007,9 @@ class JudgmentSession {
         this.clock.changeRate(chartTime, rate); this.playbackRate = rate;
     }
     animationTime(chartTime) { return this.clock.toReal(chartTime); }
+    judgmentTime(chartTime) {
+        return !this.autoPlay && this.offsetMs ? this.clock.toChart(this.animationTime(chartTime) - this.offsetMs / 1000) : chartTime;
+    }
     noteRealTime(node) { return f(this.animationTime(node.time)); }
     clearInput() { this.touches.reset(); }
     event(event, node, fields = {}) { this.frameEvents.push({ event, ...(node ? { sourceIndex: node.note.sourceIndex, type: node.type } : {}), ...fields }); }
@@ -2118,7 +2137,13 @@ class JudgmentSession {
     update(time, speed = NOTE_SPEED_BASE * HI_SPEED.initial) {
         if (!this.chart) return false;
         if (speed !== this.speed) this.rebuildDots(speed);
-        this.time = f(time); this.realTime = f(this.animationTime(this.time)); this.effectTime = this.animationTime(time); this.frameEvents = []; this.soundRequested = !this.autoPlay && this.touches.hasBegin;
+        const audioTime = time;
+        time = this.judgmentTime(time);
+        this.time = f(time); this.realTime = f(this.animationTime(this.time)); this.effectTime = this.animationTime(audioTime); this.frameEvents = []; this.soundRequested = !this.autoPlay && this.touches.hasBegin;
+        // An input queued before an overdue deadline gets its native timing
+        // check before the following frame can expire it. Do not add extra
+        // native manager updates from pointer handlers.
+        const missTime = this.autoPlay ? this.realTime : Math.min(this.realTime, this.touches.earliestEventTime - (this.offsetMs || 0) / 1000);
         let retained = 0;
         for (const hit of this.effects) if (this.effectTime - hit.time < .3) this.effects[retained++] = hit;
         this.effects.length = retained;
@@ -2139,7 +2164,7 @@ class JudgmentSession {
                 }
                 continue;
             }
-            if (node.state !== "stop" && this.noteRealTime(node) < f(this.realTime + f(-.15))) { this.lateMiss(node, time); continue; }
+            if (node.state !== "stop" && this.noteRealTime(node) < f(missTime + f(-.15))) { this.lateMiss(node, time); continue; }
             if (node.type === 60) { this.judgeLongChainHead(node, time); continue; }
             if (node.state === "stop") continue;
             if (node.state === "prewait") { node.state = "judgewait"; continue; }
@@ -2164,7 +2189,12 @@ class JudgmentSession {
             node.grade = 6; node.judgedAt = this.effectTime; this.stopCharge(node, time);
         }
     }
-    timing(node) { return this.autoPlay ? { grade: judgeAuto(this.noteRealTime(node), this.realTime), fastSlow: 0 } : judgeTiming(node.type, this.noteRealTime(node), this.realTime); }
+    timing(node, fromTouch = false) {
+        if (this.autoPlay) return { grade: judgeAuto(this.noteRealTime(node), this.realTime), fastSlow: 0 };
+        const captured = fromTouch ? this.touches.matchedTime : NaN;
+        const at = Number.isFinite(captured) ? Math.min(this.realTime, captured - (this.offsetMs || 0) / 1000) : this.realTime;
+        return judgeTiming(node.type, this.noteRealTime(node), at);
+    }
     advanceCharge(node, time, head, next) {
         head.anchor = node.note; head.basePosition = node.position; head.position = node.position;
         head.stopTime = f(time); head.stopRealTime = this.effectTime; head.next = next; head.currentNext = next;
@@ -2183,7 +2213,7 @@ class JudgmentSession {
         const extra = f(.015 + (node.type === 51 ? f(f((node.note.width || 0) / 940 - .05) * .5) : 0));
         if (!this.autoPlay && this.touches.isTouchStay(head.position, false, extra)) return;
         const hasEnd = this.autoPlay || this.touches.isTouchEnd(head.position, extra);
-        const result = hasEnd ? this.timing(node) : { grade: 1, fastSlow: 0 };
+        const result = hasEnd ? this.timing(node, true) : { grade: 1, fastSlow: 0 };
         if (this.autoPlay && !result.grade) return;
         if (!result.grade && hasEnd) this.record(node, 0, time);
         if (result.grade) this.settle(node, result.grade, time, { fastSlow: result.fastSlow, sound: result.grade >= 4 });
@@ -2211,7 +2241,7 @@ class JudgmentSession {
         const wide = type === 40 || type === 50;
         const extra = chain ? f(-.03) : wide ? f(f((node.note.width || 0) / 940 - .05) * .5) : 0;
         if (!this.autoPlay && !(this.touches.isTouchBegin(node.position, extra) || chain && this.touches.isTouchStay(node.position, true, extra))) return;
-        const result = this.timing(node);
+        const result = this.timing(node, true);
         if (!result.grade) { if (!this.autoPlay) this.record(node, 0, time); return; }
         if (result.grade === 1) { this.record(node, 1, time); return; }
         this.settle(node, result.grade, time, { fastSlow: result.fastSlow, sound: result.grade >= 4 && (!chain || node.edge) });
@@ -2224,18 +2254,19 @@ class JudgmentSession {
             if (node.previous) node.previous.next = null;
         } else this.remove(node, time, result.grade);
     }
-    updateViews() {
-        const scroll = this.chart.scrollAt(this.time);
+    updateViews(time = this.time, updatePosition = true) {
+        const scroll = this.chart.scrollAt(time);
         for (const node of this.activeNodes) {
             if (node.erased || node.state === "removed") continue;
             let x = node.note.x, y = 100 + (node.note.scroll - scroll) * this.speed;
             const next = node.next;
             if (node.state === "stop") {
                 if (!next) continue;
-                const duration = f(next.time - node.stopTime), elapsed = f(this.time - node.stopTime);
+                const duration = f(next.time - node.stopTime), elapsed = f(time - node.stopTime);
                 const ratio = duration !== 0 ? f(elapsed / duration) : 0;
-                node.position = f(node.basePosition + f(f(position(next.note) - node.basePosition) * ratio));
-                x = 80 + 800 * node.position; y = 100;
+                const projectedPosition = f(node.basePosition + f(f(position(next.note) - node.basePosition) * ratio));
+                if (updatePosition) node.position = projectedPosition;
+                x = 80 + 800 * projectedPosition; y = 100;
                 this.removeChordFor(node);
             }
             const target = next?.note;
@@ -2245,6 +2276,12 @@ class JudgmentSession {
             view.anchor = node.anchor || node.note; view.next = target || null;
             view.endY = target ? 100 + (target.scroll - scroll) * this.speed : null;
         }
+    }
+    projectViews(time) {
+        if (!this.chart || !Number.isFinite(this.time)) return;
+        this.activate(Math.max(time, this.time));
+        // This projection never writes the lane position consumed by judgment.
+        this.updateViews(time, false);
     }
     visible(note) { const node = this.visualBySource.get(note.sourceIndex); return !!node && node.visible && !node.erased && !node.middleHidden; }
     noteVisual(note) {
@@ -2312,6 +2349,8 @@ class JudgmentSession {
     }
     seek(time, speed = NOTE_SPEED_BASE * HI_SPEED.initial) {
         this.reset(); if (!this.chart) return;
+        const audioTime = time;
+        time = this.judgmentTime(time);
         if (speed !== this.speed) this.rebuildDots(speed);
         if (this.autoPlay) {
             // Seek is an editor convenience: reconstruct with ordered logical frames,
@@ -2328,7 +2367,7 @@ class JudgmentSession {
             }
             this.update(time, speed); this.soundRequested = false; return;
         }
-        this.time = f(time); this.realTime = f(this.animationTime(this.time)); this.effectTime = this.animationTime(time);
+        this.time = f(time); this.realTime = f(this.animationTime(this.time)); this.effectTime = this.animationTime(audioTime);
         for (const node of this.runtimeNodes) if (node.type !== 60 && node.type !== 61 &&
             (node.time < time || node.head && node.head.time < time)) {
             node.judged = true; node.state = "removed"; node.visible = false; node.erased = true;
@@ -5328,6 +5367,11 @@ class PreviewRenderer {
         }
     }
     drawNotes(chart, time, profiler = null) {
+        const audioTime = time;
+        if (chart && this.judgmentSession && (this.displayOffsetMs || this.judgmentSession.offsetMs)) {
+            if (this.displayOffsetMs) time = this.judgmentSession.clock.toChart(this.judgmentSession.animationTime(time) - this.displayOffsetMs / 1000);
+            this.judgmentSession.projectViews(time);
+        }
         this.performanceCounters = profiler?.frameActive ? profiler.currentCounters : null;
         this.notes.clearRect(0, 0, this.notePlaneWidth, WORLD_HEIGHT);
         if (!chart) {
@@ -5378,7 +5422,7 @@ class PreviewRenderer {
         }
         this.drawHeldHeads(chart, time, scroll, judgeY);
         profiler?.mark("notes");
-        this.drawNoteEffects(chart, time, judgeY);
+        this.drawNoteEffects(chart, audioTime, judgeY);
         profiler?.mark("effects");
         this.performanceCounters = null;
     }
@@ -6304,22 +6348,29 @@ const f = Math.fround;
 // No Y gate, velocity threshold, or finger-to-note binding is added here.
 class TouchManager {
     constructor() { this.reset(); }
-    reset() { this.active = new Map(); this.ended = new Map(); }
-    point(id, x, y, state) {
-        return { id, x: f(f(f(x) - 130) / 700), y: f(f(y) / 540), state, usedThisFrame: false, everUsed: false };
+    reset() { this.active = new Map(); this.ended = new Map(); this.matchedTime = NaN; }
+    point(id, x, y, state, time = NaN) {
+        return { id, x: f(f(f(x) - 130) / 700), y: f(f(y) / 540), state, time, usedThisFrame: false, everUsed: false };
     }
-    begin(id, x, y) { if (!this.active.has(id)) this.active.set(id, this.point(id, x, y, 1)); }
+    begin(id, x, y, time = NaN) { if (!this.active.has(id)) this.active.set(id, this.point(id, x, y, 1, time)); }
     move(id, x, y) {
         const p = this.active.get(id);
         if (p) { const next = this.point(id, x, y, p.state); p.x = next.x; p.y = next.y; }
     }
-    end(id, x, y) {
+    end(id, x, y, time = NaN) {
         if (!this.active.delete(id)) return;
-        if (!this.ended.has(id)) this.ended.set(id, this.point(id, x, y, 3));
+        if (!this.ended.has(id)) this.ended.set(id, this.point(id, x, y, 3, time));
     }
     cancel(id, x, y) { this.end(id, x, y); }
     get hasBegin() { return [...this.active.values()].some(p => p.state === 1); }
+    get earliestEventTime() {
+        let time = Infinity;
+        for (const point of this.active.values()) if (point.state === 1 && Number.isFinite(point.time)) time = Math.min(time, point.time);
+        for (const point of this.ended.values()) if (Number.isFinite(point.time)) time = Math.min(time, point.time);
+        return time;
+    }
     query(table, states, target, share, extra) {
+        this.matchedTime = NaN;
         let nearest = null, distance = Infinity;
         for (const p of table.values()) {
             if (p.usedThisFrame || !states.includes(p.state)) continue;
@@ -6327,6 +6378,9 @@ class TouchManager {
             if (next < distance) { nearest = p; distance = next; }
         }
         if (!nearest || distance > f(f(0.15) + f(extra))) return false;
+        // Held states are sampled this frame; only fresh press/release events
+        // carry a past input instant. Consumption and lane matching stay native.
+        if (nearest.state !== 2) this.matchedTime = nearest.time;
         if (!share) nearest.usedThisFrame = nearest.everUsed = true;
         return true;
     }
@@ -6715,8 +6769,9 @@ const { FrameProfiler } = require("./preview-performance.js");
 const { PerformancePanel } = require("./preview-performance-panel.js");
 const { RuntimeDiagnostics } = require("./preview-runtime-diagnostics.js");
 const { shareReportFile } = require("./preview-report-share.js");
+const { LatencyPanel, inputRealTime } = require("./preview-latency.js");
 const originalNoteColors = require("./preview-note-color.js").defaults;
-const VERSION = "0.3.1";
+const VERSION = "0.3.2";
 const elements = new Map();
 const E = id => {
     const node = elements.get(id) || document.getElementById(id);
@@ -6771,6 +6826,7 @@ async function start() {
         const raw = preference.getItem(key), value = raw === null ? fallback : Number(raw);
         return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
     };
+    const latencyValues = { visual: Math.round(numeric("visualOffsetMs", 0, -500, 500)), judgment: Math.round(numeric("judgmentOffsetMs", 0, -500, 500)) };
     const config = JSON.parse(E("preview-data").textContent);
     const resultConfig = JSON.parse(E("result-data").textContent);
     const atlas = E("play-atlas"), digits = E("score-atlas"), combo = E("combo-atlas");
@@ -6790,6 +6846,8 @@ async function start() {
     transport.automaticHitSound = false;
     const score = new ScoreDisplay();
     const judgment = new JudgmentSession();
+    judgment.offsetMs = latencyValues.judgment;
+    renderer.displayOffsetMs = latencyValues.visual;
     renderer.setJudgmentSession(judgment);
     const appearance = new AppearanceStore(preference);
     const records = new RecordStore(preference);
@@ -6814,6 +6872,8 @@ async function start() {
     let project = null, chart = null, activeId = "", activeAsset = null, audioContext = null;
     let importSerial = 0, actionSerial = 0, loading = false, preparing = false, requestedPause = false;
     let frame = null, page = null, performancePanel = null, importingPresets = false;
+    let latencyPanel = null;
+    const calibrating = () => !!latencyPanel?.busy;
     let recordId = null, recordSerial = 0, recordPending = false, pendingDeath = false, resultSnapshot = null;
     let drawFrames = 0, maxFrameGap = 0, lastFrameTime = null, maxDrawDuration = 0;
     let previousChartTime = null, maxChartStep = 0, maxRealStep = 0;
@@ -6854,8 +6914,24 @@ async function start() {
     placeSprite(sceneButton, { ...assets.scene.pauseButton, anchor: [0.5, 0.5] }, assets.atlas, assets.images, sceneHeight);
     for (const [part, id] of [["panel", "pause-panel"], ["continue", "continue"], ["retry", "retry"], ["retire", "retire"], ["ready", "ready-cue"], ["go", "go-cue"]])
         placeSprite(E(id), assets.pausePlacements[part], assets.pauseAtlas, assets.images, sceneHeight);
-    page = new StandalonePage({ pane: E("preview-pane"), main: E("preview-main"), button: E("page-fullscreen"), ratio: sceneWidth / sceneHeight, size: [sceneWidth, sceneHeight], canToggle: () => !!chart && !loading && !preparing, onChange: () => judgment.clearInput(), resize:scaleStage, diagnostics,
+    page = new StandalonePage({ pane: E("preview-pane"), main: E("preview-main"), button: E("page-fullscreen"), ratio: sceneWidth / sceneHeight, size: [sceneWidth, sceneHeight], canToggle: () => !!chart && !loading && !preparing && !calibrating(), onChange: () => judgment.clearInput(), resize:scaleStage, diagnostics,
         compatibilityFullscreen: compatibilityFullscreen.checked });
+    latencyPanel = new LatencyPanel({
+        nodes: { visualRange: E("visual-offset"), visualNumber: E("visual-offset-number"),
+            judgmentRange: E("judgment-offset"), judgmentNumber: E("judgment-offset-number"),
+            restore: E("latency-restore"), start: E("latency-start"), visualTest: E("latency-visual-test"),
+            stop: E("latency-stop"), apply: E("latency-apply"), status: E("latency-status"), tap: E("latency-tap"),
+            track: E("latency-track"), notes: [E("latency-note-0"), E("latency-note-1"), E("latency-note-2")] },
+        values: latencyValues, context,
+        save(kind, value) { save(kind === "visual" ? "visualOffsetMs" : "judgmentOffsetMs", value); },
+        canStart: () => !loading && !preparing && !round.locked && !transport.waiting && transport.state !== "playing" && !document.hidden,
+        onChange() {
+            judgment.offsetMs = latencyValues.judgment; renderer.displayOffsetMs = latencyValues.visual;
+            judgment.clearInput();
+            if (frame === null) draw();
+        },
+        onBusy() { judgment.clearInput(); policyKey = -1; draw(); },
+    });
     if (typeof ResizeObserver === "function") {
         const observer = new ResizeObserver(()=>resize(3));
         observer.observe(viewport); observer.observe(E("preview-pane").querySelector(".preview-plate"));
@@ -6901,7 +6977,8 @@ async function start() {
         } finally { diagnostics.taskEnd("resultEntry",entryAt); }
     }
     function syncPolicy(menu = false) {
-        const busy = loading || preparing, locked = round.locked, result = resultRenderer.active;
+        const busy = loading || preparing || calibrating(), locked = round.locked, result = resultRenderer.active;
+        latencyPanel?.setPolicy(loading || preparing || locked, transport.state === "playing" || transport.waiting);
         const key = Number(!!chart) | Number(!!project)<<1 | Number(busy)<<2 | Number(locked)<<3 |
             Number(result)<<4 | Number(recordPending)<<5 | Number(menu)<<6 | Number(transport.waiting)<<7 |
             Number(round.free)<<8 | Number(importingPresets)<<9;
@@ -6981,12 +7058,12 @@ async function start() {
         text(playButton, action); syncPolicy(menu);
         property(E("auto-label"),"hidden",!autoPlay.checked || !!resultSnapshot);
         property(sceneButton,"hidden",!chart || menu || transport.waiting || !!resultSnapshot);
-        property(E("page-fullscreen"),"disabled",!chart || loading || preparing);
-        property(sceneButton,"disabled",loading || preparing || recordPending);
+        property(E("page-fullscreen"),"disabled",!chart || loading || preparing || calibrating());
+        property(sceneButton,"disabled",loading || preparing || recordPending || calibrating());
         property(sceneButton.dataset,"play",String(!running));
         if (sceneButton.getAttribute("aria-label") !== action) sceneButton.setAttribute("aria-label", action);
         property(sceneButton,"title",action);
-        for (const id of ["continue","retry","retire"]) property(E(id),"disabled",loading || preparing || closing);
+        for (const id of ["continue","retry","retire"]) property(E(id),"disabled",loading || preparing || closing || calibrating());
         if (menu && !closing && wasHidden && !document.hidden) E("continue").focus({ preventScroll: true });
         if (!resultSnapshot && (state === "opening" || state === "countdown")) {
             const elapsed = transport.openingElapsed() - (state === "countdown" ? MENU_EXIT_SECONDS : 0);
@@ -7007,6 +7084,11 @@ async function start() {
         }
         property(E("empty-hint"),"hidden",!!chart);
         const resultFrame = resultRenderer.draw(now);
+        if (calibrating() && resultRenderer.active) {
+            property(E("result-retry"), "disabled", true);
+            property(E("result-retry"), "tabIndex", -1);
+            property(E("result-retry").style, "pointerEvents", "none");
+        }
         profiler.mark("interfaceAndResult");
         performancePanel?.update(now*1000, running);
         profiler.mark("monitor"); profiler.end();
@@ -7029,7 +7111,7 @@ async function start() {
         judgment.reset(chart, autoPlay.checked); score.reset(); resetGauge(); draw();
     }
     function retire() {
-        if (!chart || resultRenderer.active || loading || preparing) return false;
+        if (!chart || resultRenderer.active || loading || preparing || calibrating()) return false;
         if (round.active) records.retire(recordId, { mode: round.mode, recordable: round.recordable });
         reset(); void page.exit(); chartSelect.focus(); return true;
     }
@@ -7073,12 +7155,12 @@ async function start() {
         draw();
     }
     function selectChart(id) {
-        if (!project || loading || preparing || round.locked || activeId === id) { chartSelect.value = activeId; return false; }
+        if (!project || loading || preparing || calibrating() || round.locked || activeId === id) { chartSelect.value = activeId; return false; }
         try { const next = makeChart(project, id); clearError(); activate(project, id, next); return true; }
         catch (cause) { chartSelect.value = activeId; showError("无法打开所选谱面。", cause); return false; }
     }
     async function importPackage(file) {
-        if (!file || round.locked || preparing) return false;
+        if (!file || round.locked || preparing || calibrating()) return false;
         if (!/\.cbt$/i.test(file.name)) { showError("请选择扩展名为 .cbt 的谱面包。"); return false; }
         if (file.size > cbt.CBT_MAX_BYTES) { showError("CBT 文件超过允许的大小。"); return false; }
         const serial = ++importSerial;
@@ -7110,6 +7192,7 @@ async function start() {
             if (!Audio) throw new Error("当前浏览器未开放网页音频，请在完整浏览器中打开。");
             audioContext = new Audio();
             audioContext.addEventListener("statechange", () => {
+                if (audioContext.state !== "running") latencyPanel?.stop("音频已中断，请重新校准。");
                 if (audioContext.state !== "running" && (transport.state === "playing" || transport.waiting)) pause(true);
             });
         }
@@ -7132,7 +7215,7 @@ async function start() {
         return state.promise;
     }
     async function play(withCountdown = false) {
-        if (!chart || loading || preparing || recordPending || resultRenderer.active) return false;
+        if (!chart || loading || preparing || calibrating() || recordPending || resultRenderer.active) return false;
         if (transport.state === "playing" || transport.waiting) return false;
         const serial = ++actionSerial, owner = project, id = activeId, asset = activeAsset;
         preparing = true; clearError(); draw();
@@ -7172,7 +7255,7 @@ async function start() {
         }
     }
     function toggle() {
-        if (resultRenderer.active) return;
+        if (resultRenderer.active || calibrating()) return;
         if (transport.state === "playing" || transport.waiting) pause(true);
         else void play(requestedPause);
     }
@@ -7198,7 +7281,7 @@ async function start() {
         const node = E("preset-status"); node.hidden = false; node.dataset.error = String(error); node.textContent = message;
     }
     async function importPresets(files) {
-        if (!round.free || loading || preparing || importingPresets || !files.length) return false;
+        if (!round.free || loading || preparing || calibrating() || importingPresets || !files.length) return false;
         importingPresets = true; presetInput.disabled = true; syncAppearance();
         try {
             const records = [];
@@ -7217,7 +7300,7 @@ async function start() {
         finally { importingPresets = false; presetInput.disabled = false; presetInput.value = ""; syncAppearance(); }
     }
     for (const part of ["background", "note", "label"]) E(part + "-preset").addEventListener("change", event => {
-        if (!round.free || loading || preparing) { syncAppearance(); return; }
+        if (!round.free || loading || preparing || calibrating()) { syncAppearance(); return; }
         try { appearance.select(part, event.target.value); syncAppearance(); }
         catch (cause) { presetNotice(String(cause.message || cause), true); syncAppearance(); }
     });
@@ -7229,7 +7312,7 @@ async function start() {
     E("continue").addEventListener("click", () => { void play(true); });
     E("retry").addEventListener("click", () => { reset(); void play(); });
     E("retire").addEventListener("click", retire);
-    E("result-retry").addEventListener("click", () => { if (resultRenderer.startRetry(performance.now()/1000)) draw(); });
+    E("result-retry").addEventListener("click", () => { if (!calibrating() && resultRenderer.startRetry(performance.now()/1000)) draw(); });
     progress.addEventListener("input", () => {
         if (progress.disabled) return;
         round.usedSeek = true;
@@ -7237,7 +7320,7 @@ async function start() {
         judgment.seek(transport.position(), renderer.noteSpeed); score.reset(); score.setScore(judgment.score, true); draw();
     });
     async function setAutoPlay(value) {
-        if (!round.free || loading || preparing) { autoPlay.checked = round.free && judgment.autoPlay; draw(); return false; }
+        if (!round.free || loading || preparing || calibrating()) { autoPlay.checked = round.free && judgment.autoPlay; draw(); return false; }
         const enabled = !!value;
         if (autoPlay.checked === enabled && judgment.autoPlay === enabled) return false;
         autoPlay.checked = enabled; save("autoPlay", enabled);
@@ -7247,7 +7330,7 @@ async function start() {
     }
     autoPlay.addEventListener("change", () => { void setAutoPlay(autoPlay.checked); });
     function setMode(mode) {
-        if (loading || preparing || importingPresets || !round.select(mode)) { modeSelect.value = round.mode; return false; }
+        if (loading || preparing || calibrating() || importingPresets || !round.select(mode)) { modeSelect.value = round.mode; return false; }
         ++actionSerial; requestedPause = false;
         clearResult(); autoPlay.checked = round.free && preference.getItem("autoPlay") === "true";
         fullGauge.checked = round.free && preference.getItem("fullGauge") !== "false";
@@ -7260,6 +7343,10 @@ async function start() {
     function inputPosition(event) {
         return page.inputPosition(event.clientX, event.clientY);
     }
+    function capturedInputTime(event) {
+        const receivedAt = performance.now();
+        return transport.state === "playing" ? inputRealTime(event, receivedAt, transport.position(), judgment.clock) : NaN;
+    }
     const acceptsInput = () => chart && !autoPlay.checked && !loading && !preparing && !resultRenderer.active &&
         (transport.state === "playing" || transport.state === "opening" ||
             transport.state === "countdown" && transport.openingElapsed() >= MENU_EXIT_SECONDS);
@@ -7270,7 +7357,7 @@ async function start() {
         accepted=true;
         event.preventDefault();
         viewport.setPointerCapture(event.pointerId);
-        judgment.touches.begin(event.pointerId, ...inputPosition(event));
+        judgment.touches.begin(event.pointerId, ...inputPosition(event), capturedInputTime(event));
         E("score").dataset.lastInput = inputPosition(event).map(Math.round).join(",");
         } finally {diagnostics.inputEnd("pointerdown",eventAt,event,accepted);}
     });
@@ -7285,7 +7372,7 @@ async function start() {
         if (!judgment.touches.active.has(event.pointerId)) return;
         const eventAt=diagnostics.taskStart();
         try {
-        event.preventDefault(); judgment.touches.end(event.pointerId, ...inputPosition(event));
+        event.preventDefault(); judgment.touches.end(event.pointerId, ...inputPosition(event), capturedInputTime(event));
         } finally {diagnostics.inputEnd(kind,eventAt,event,true);}
     });
     viewport.addEventListener("lostpointercapture", event => {
@@ -7301,7 +7388,7 @@ async function start() {
     const hiSpeed = E("hi-speed");
     hiSpeed.value = String(numeric("hiSpeed", model.HI_SPEED.initial, model.HI_SPEED.min, model.HI_SPEED.max));
     function applyHiSpeed() {
-        if (round.locked) { hiSpeed.value = String(renderer.noteSpeed / model.NOTE_SPEED_BASE); draw(); return; }
+        if (round.locked || calibrating()) { hiSpeed.value = String(renderer.noteSpeed / model.NOTE_SPEED_BASE); draw(); return; }
         renderer.setHiSpeed(hiSpeed.valueAsNumber, chart);
         text(E("hi-speed-value"), hiSpeed.valueAsNumber.toFixed(3) + "×");
         hiSpeed.setAttribute("aria-valuetext", hiSpeed.valueAsNumber.toFixed(3) + " 倍");
@@ -7311,7 +7398,7 @@ async function start() {
     for (const kind of ["music", "sound"]) {
         const input = E(kind + "-volume"); input.value = String(numeric(kind + "Volume", 100, 0, 100));
         const apply = () => {
-            if (round.locked) { input.value = String(Math.round((kind === "music" ? transport.musicVolume : transport.soundVolume)*100)); return; }
+            if (round.locked || calibrating()) { input.value = String(Math.round((kind === "music" ? transport.musicVolume : transport.soundVolume)*100)); return; }
             if (kind === "music") transport.setMusicVolume(input.valueAsNumber / 100);
             else transport.setSoundVolume(input.valueAsNumber / 100);
             text(E(kind + "-volume-value"), input.value + "%"); save(kind + "Volume", input.value);
@@ -7321,7 +7408,7 @@ async function start() {
     const rate = E("preview-rate"), rateNumber = E("preview-rate-number"), pitch = E("preserve-pitch");
     const syncRate = () => { rate.value = rateNumber.value = transport.playbackRate.toFixed(2); pitch.checked = transport.preservesPitch; };
     function applyRate(value) {
-        if (round.locked) { syncRate(); draw(); return false; }
+        if (round.locked || calibrating()) { syncRate(); draw(); return false; }
         try {
             const capturedTime = transport.position(), oldRate = transport.playbackRate;
             const boundary = Number.isFinite(value) ? transport.setPlaybackRate(Number((Math.round(Math.min(PREVIEW_RATE.max, Math.max(PREVIEW_RATE.min, value)) / PREVIEW_RATE.step) * PREVIEW_RATE.step).toFixed(2))) : undefined;
@@ -7347,13 +7434,13 @@ async function start() {
     rateNumber.addEventListener("change", () => applyRate(rateNumber.value.trim() ? rateNumber.valueAsNumber : NaN));
     rateNumber.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); applyRate(rateNumber.value.trim() ? rateNumber.valueAsNumber : NaN); } });
     pitch.addEventListener("change", () => {
-        if (round.locked) { syncRate(); return; }
+        if (round.locked || calibrating()) { syncRate(); return; }
         try { transport.setPreservesPitch(pitch.checked); save("preservePitch", pitch.checked); }
         catch (cause) { showError("无法切换保持音高。", cause); }
         syncRate();
     });
     function setEarlyLate(value) {
-        if (round.locked || loading || preparing) { earlyLate.checked = renderer.timingHints; return false; }
+        if (round.locked || loading || preparing || calibrating()) { earlyLate.checked = renderer.timingHints; return false; }
         earlyLate.checked = !!value; renderer.setTimingHints(earlyLate.checked); save("earlyLate", earlyLate.checked);
         if (resultSnapshot) resultSnapshot.fastSlow = earlyLate.checked;
         if (resultRenderer.active) resultRenderer.snapshot.fastSlow = earlyLate.checked;
@@ -7361,7 +7448,7 @@ async function start() {
     }
     earlyLate.addEventListener("change", () => setEarlyLate(earlyLate.checked));
     function setLowResolution(value) {
-        if (round.locked || loading || preparing) {
+        if (round.locked || loading || preparing || calibrating()) {
             lowResolution.checked = renderer.lowResolution;
             return false;
         }
@@ -7379,7 +7466,7 @@ async function start() {
     }
     lowResolution.addEventListener("change", () => setLowResolution(lowResolution.checked));
     function setCompatibilityFullscreen(value) {
-        if (round.locked || loading || preparing) {
+        if (round.locked || loading || preparing || calibrating()) {
             compatibilityFullscreen.checked = !!page.options.compatibilityFullscreen;
             return false;
         }
@@ -7390,7 +7477,7 @@ async function start() {
     }
     compatibilityFullscreen.addEventListener("change", () => setCompatibilityFullscreen(compatibilityFullscreen.checked));
     fullGauge.addEventListener("change", () => {
-        if (!round.free) { fullGauge.checked = false; draw(); return; }
+        if (!round.free || calibrating()) { fullGauge.checked = round.free && renderer.fullGauge; draw(); return; }
         renderer.setFullGauge(fullGauge.checked); gauge.force(fullGauge.checked ? 1 : 0); save("fullGauge", fullGauge.checked); draw();
     });
     document.addEventListener("keydown", event => {
@@ -7398,8 +7485,8 @@ async function start() {
         if (event.target?.closest?.("input,select,textarea,button,summary,a,[contenteditable]")) return;
         if (event.key === " " || event.key === "Enter") { event.preventDefault(); toggle(); }
     });
-    document.addEventListener("visibilitychange", () => { diagnostics.instant("pageEvent",document.hidden?1:2);if (document.hidden) pause(true); });
-    window.addEventListener("pagehide", () => {diagnostics.instant("pageEvent",3);pause(false);});
+    document.addEventListener("visibilitychange", () => { diagnostics.instant("pageEvent",document.hidden?1:2);if (document.hidden) { latencyPanel.stop("页面已切到后台，请重新校准。"); pause(true); } });
+    window.addEventListener("pagehide", () => {diagnostics.instant("pageEvent",3);latencyPanel.stop();pause(false);});
     window.addEventListener("pageshow", () => {diagnostics.instant("pageEvent",4);resize(); draw();});
     function performanceContext() {
         return {version:VERSION,title:project?.manifest.title||"",chartId:activeId,difficulty:currentEntry()?.difficulty||"",
@@ -7407,6 +7494,7 @@ async function start() {
             position:transport.position(),state:transport.state,displayPanel:performancePanel?.visible??true,
             presets:{...appearance.selected},earlyLate:earlyLate.checked,preservePitch:transport.preservesPitch,
             lowResolution:renderer.lowResolution,visualViewportScale:globalThis.visualViewport?.scale??null,
+            latencyOffsetsMs: { ...latencyValues }, inputTiming: "event timestamp with handler-time fallback",
             effectRenderer:renderer.effectRendererState(),
             userAgent:navigator.userAgent,language:navigator.language,hardwareConcurrency:navigator.hardwareConcurrency??null,
             devicePixelRatio:globalThis.devicePixelRatio||1,screen:{width:screen.width,height:screen.height},
@@ -7430,8 +7518,11 @@ async function start() {
         }});
     globalThis.ChainPhyT = Object.freeze({
         version: VERSION, importPackage, selectChart, importPresets, setAutoPlay, setMode, setEarlyLate, setLowResolution, setCompatibilityFullscreen,
+        setLatencyOffset(kind, value) { return ["visual", "judgment"].includes(kind) && latencyPanel.set(kind, value); },
+        startLatencyCalibration(mode = "tap") { return ["tap", "visual"].includes(mode) ? latencyPanel.start(mode) : Promise.resolve(false); },
+        stopLatencyCalibration() { latencyPanel.stop(); },
         setPerformanceTracking(value) {
-            if(round.locked||loading||preparing)return false;
+            if(round.locked||loading||preparing||calibrating())return false;
             performancePanel.setEnabled(value);draw();return true;
         },
         readPerformance() { return profiler.snapshot(); },
@@ -7445,6 +7536,7 @@ async function start() {
                 score: score.value, scoreTarget: score.target, scoreCalculationEnabled: true, autoPlay: autoPlay.checked,
                 judgments: judgment.snapshot(), hiSpeed: hiSpeed.valueAsNumber,
                 earlyLate: earlyLate.checked, lowResolution: renderer.lowResolution, originalPauseMenu: true, fullscreen:page.snapshot(),
+                latencyOffsetsMs: { ...latencyValues }, calibrating: calibrating(),
                 effectRenderer:renderer.effectRendererState(),
                 performanceTracking:profiler.enabled,performancePanelVisible:profiler.enabled&&performancePanel.visible,performanceSamples:profiler.frames,
                 mode: round.mode, locked: round.locked, gauge: gauge.hp, displayedGauge: gauge.display, pressure: gauge.rawLevel,
@@ -7469,6 +7561,249 @@ start().catch(cause => {
     text(E("status"), "载入失败");
 });
 
+});
+define('./preview-latency.js', (exports, require) => {
+"use strict";
+const { PreviewMusic } = require("./preview-music.js");
+const PERIOD = .5, LEAD_BEATS = 4, TEST_BEATS = 32, TARGET_TAPS = 24;
+const MIN_OFFSET = -500, MAX_OFFSET = 500;
+const offsetValue = value => Number.isFinite(value) ? Math.round(Math.max(MIN_OFFSET, Math.min(MAX_OFFSET, value))) : null;
+
+// A preference always means real milliseconds, including across rate changes.
+function shiftChartTime(clock, chartTime, milliseconds) {
+    return milliseconds ? clock.toChart(clock.toReal(chartTime) - milliseconds / 1000) : chartTime;
+}
+function eventAge(event, receivedAt) {
+    const stamp = event?.timeStamp;
+    // Invalid/epoch-based timestamps fall back to handler time. Ordinary queued
+    // events retain their age; a slow main thread must not turn them into late taps.
+    return Number.isFinite(stamp) && stamp > 0 && stamp <= receivedAt + 1 && receivedAt - stamp <= 2000
+        ? Math.max(0, receivedAt - stamp) / 1000 : 0;
+}
+function inputRealTime(event, receivedAt, chartTime, clock) {
+    return clock.toReal(chartTime) - eventAge(event, receivedAt);
+}
+function median(values) {
+    const sorted = [...values].sort((a, b) => a - b), middle = sorted.length >>> 1;
+    return sorted.length ? sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2 : NaN;
+}
+function summarizeTaps(samples) {
+    const center = median(samples), mad = median(samples.map(value => Math.abs(value - center)));
+    const cutoff = Math.max(25, 3 * 1.4826 * mad);
+    const retained = samples.filter(value => Math.abs(value - center) <= cutoff);
+    const retainedCenter = median(retained), value = offsetValue(retainedCenter);
+    const spread = Math.round(1.4826 * median(retained.map(sample => Math.abs(sample - retainedCenter))));
+    const reliable = retained.length >= 16 && spread <= 30 && retained.length >= samples.length * .75;
+    return { value, spread, reliable, count: retained.length, total: samples.length };
+}
+function makeBeatBuffer(context) {
+    const rate = context.sampleRate, duration = (LEAD_BEATS + TEST_BEATS) * PERIOD + 1;
+    const buffer = context.createBuffer(1, Math.ceil(duration * rate), rate), pcm = buffer.getChannelData(0);
+    for (let beat = 0; beat < LEAD_BEATS + TEST_BEATS; beat++) {
+        const start = Math.round(beat * PERIOD * rate), frequency = beat % 4 ? 1000 : 1500;
+        for (let frame = 0; frame < Math.round(.028 * rate); frame++) {
+            const t = frame / rate;
+            pcm[start + frame] = .45 * Math.sin(2 * Math.PI * frequency * t) * Math.exp(-t * 180) * Math.min(1, frame / 8);
+        }
+    }
+    return buffer;
+}
+
+// Uses the game's PCM AudioWorklet and its media-position reports, with no
+// automatic outputLatency subtraction: measured compensation includes that path.
+class BeatCalibration {
+    constructor({ onUpdate = () => {}, onFinish = () => {}, onError = () => {}, now = () => performance.now() } = {}) {
+        Object.assign(this, { onUpdate, onFinish, onError, now });
+        this.serial = 0; this.active = false; this.music = null;
+    }
+    async start(context, mode = "tap") {
+        this.stop();
+        const serial = ++this.serial;
+        this.context = context; this.mode = mode; this.samples = new Map(); this.active = true; this.when = Infinity;
+        let music;
+        try {
+            if (context.state !== "running") await context.resume();
+            if (serial !== this.serial) return false;
+            const buffer = makeBeatBuffer(context);
+            music = new PreviewMusic(context, buffer, buffer.duration, context.destination, error => this.fail(error));
+            this.music = music;
+            await music.ready;
+            if (serial !== this.serial) { this.retireMusic(music); return false; }
+            music.configure(1, false);
+            this.when = context.currentTime + .25;
+            music.start(this.when, 0);
+            this.tick();
+            return true;
+        } catch (error) {
+            if (serial === this.serial) this.fail(error);
+            else this.retireMusic(music);
+            return false;
+        }
+    }
+    position() {
+        if (!this.active || !Number.isFinite(this.when)) return -Infinity;
+        return this.music?.position() ?? this.context.currentTime - this.when;
+    }
+    tap(event, receivedAt = this.now()) {
+        if (!this.active || this.mode !== "tap" || this.context.state !== "running") return false;
+        const at = this.position() - eventAge(event, receivedAt), beat = Math.round(at / PERIOD);
+        if (beat < LEAD_BEATS || beat >= LEAD_BEATS + TEST_BEATS || this.samples.has(beat)) return false;
+        const delta = (at - beat * PERIOD) * 1000;
+        if (Math.abs(delta) > 225) return false;
+        this.samples.set(beat, delta);
+        if (this.samples.size >= TARGET_TAPS) this.finish();
+        return true;
+    }
+    tick() {
+        if (!this.active) return;
+        if (this.context.state !== "running") { this.fail(Error("音频已中断，请重新校准。")); return; }
+        const at = this.position();
+        if (at > (LEAD_BEATS + TEST_BEATS - 1) * PERIOD + .3) { this.finish(); return; }
+        this.onUpdate({ mode: this.mode, time: at, count: this.samples.size });
+        if (this.active) this.frame = requestAnimationFrame(() => { this.frame = null; this.tick(); });
+    }
+    finish() {
+        const mode = this.mode, result = mode === "tap" ? summarizeTaps([...this.samples.values()]) : null;
+        this.stop(); this.onFinish(result, mode);
+    }
+    fail(error) { this.stop(); this.onError(error); }
+    retireMusic(music) {
+        if (!music) return;
+        music.stop();
+        // Let an in-flight load finish before disposing its WASM buffers. The
+        // player's own ready cleanup must not race a second dispose command.
+        const dispose = () => { if (!music.disposed) music.dispose(); };
+        void music.ready.then(dispose, dispose);
+    }
+    stop() {
+        ++this.serial; this.active = false;
+        if (this.frame != null) cancelAnimationFrame(this.frame);
+        this.frame = null;
+        const music = this.music; this.music = null; this.retireMusic(music);
+    }
+}
+
+class LatencyPanel {
+    constructor({ nodes, values, save, context, canStart, onChange, onBusy }) {
+        Object.assign(this, { nodes, values, save, context, canStart, onChange, onBusy });
+        this.busy = false; this.mode = null; this.recommendation = null;
+        this.calibration = new BeatCalibration({ onUpdate: pose => this.update(pose),
+            onFinish: (result, mode) => this.finish(result, mode), onError: error => this.error(error) });
+        for (const kind of ["visual", "judgment"]) {
+            const apply = input => this.set(kind, input.value.trim() ? input.valueAsNumber : NaN);
+            nodes[kind + "Range"].addEventListener("input", () => apply(nodes[kind + "Range"]));
+            nodes[kind + "Number"].addEventListener("change", () => apply(nodes[kind + "Number"]));
+            nodes[kind + "Number"].addEventListener("keydown", event => {
+                if (event.key === "Enter") { event.preventDefault(); apply(nodes[kind + "Number"]); }
+            });
+        }
+        nodes.restore.addEventListener("click", () => { if (!this.locked && !this.busy) { this.set("visual", 0); this.set("judgment", 0); } });
+        nodes.start.addEventListener("click", () => { void this.start("tap"); });
+        nodes.visualTest.addEventListener("click", () => { void this.start("visual"); });
+        nodes.stop.addEventListener("click", () => this.stop());
+        nodes.apply.addEventListener("click", () => {
+            if (this.recommendation?.reliable && this.set("judgment", this.recommendation.value)) {
+                this.status("已应用判定偏移 " + this.signed(this.values.judgment) + " ms。");
+                nodes.apply.hidden = true;
+            }
+        });
+        nodes.tap.addEventListener("pointerdown", event => {
+            if (event.pointerType === "mouse" && event.button !== 0) return;
+            event.preventDefault(); this.calibration.tap(event);
+        });
+        nodes.tap.addEventListener("keydown", event => {
+            if (event.repeat || ![" ", "Enter"].includes(event.key)) return;
+            event.preventDefault(); event.stopPropagation(); this.calibration.tap(event);
+        });
+        nodes.tap.addEventListener("contextmenu", event => event.preventDefault());
+        this.sync();
+    }
+    signed(value) { return value > 0 ? "+" + value : String(value); }
+    status(message) { if (this.nodes.status.textContent !== message) this.nodes.status.textContent = message; }
+    sync() {
+        for (const kind of ["visual", "judgment"]) {
+            this.nodes[kind + "Range"].value = this.nodes[kind + "Number"].value = String(this.values[kind]);
+        }
+    }
+    set(kind, value) {
+        if (this.locked || this.busy && !(this.mode === "visual" && kind === "visual")) { this.sync(); return false; }
+        const next = offsetValue(value);
+        if (next === null) { this.sync(); return false; }
+        const changed = this.values[kind] !== next;
+        this.values[kind] = next; this.sync(); this.save(kind, next);
+        if (changed) this.onChange();
+        return true;
+    }
+    setPolicy(locked, playing) {
+        this.locked = !!locked; this.playing = !!playing;
+        const key = Number(this.locked) | Number(this.playing) << 1 | Number(this.busy) << 2 |
+            Number(this.mode === "visual") << 3 | Number(!!this.recommendation?.reliable) << 4;
+        if (key === this.policyKey) return;
+        this.policyKey = key;
+        for (const kind of ["visual", "judgment"]) {
+            const disabled = this.locked || this.busy && !(this.mode === "visual" && kind === "visual");
+            this.nodes[kind + "Range"].disabled = this.nodes[kind + "Number"].disabled = disabled;
+        }
+        this.nodes.restore.disabled = this.locked || this.busy;
+        this.nodes.start.disabled = this.nodes.visualTest.disabled = this.locked || this.playing || this.busy;
+        this.nodes.stop.disabled = !this.busy;
+        this.nodes.apply.disabled = this.locked || this.busy || !this.recommendation?.reliable;
+    }
+    async start(mode) {
+        if (this.busy || this.locked || !this.canStart()) return false;
+        this.busy = true; this.mode = mode; this.recommendation = null;
+        this.nodes.apply.hidden = true; this.nodes.tap.hidden = mode !== "tap"; this.nodes.track.hidden = mode !== "visual";
+        this.status("正在准备节拍…"); this.onBusy(true); this.setPolicy(this.locked, this.playing);
+        try { return await this.calibration.start(this.context(), mode); }
+        catch (error) { this.error(error); return false; }
+    }
+    update({ mode, time, count }) {
+        if (mode === "tap") {
+            this.status(time < LEAD_BEATS * PERIOD ? "准备 · 先听 4 拍" : "跟随节拍点击 · " + count + " / " + TARGET_TAPS);
+        } else {
+            this.status("调整谱面显示偏移，使方块到线时与节拍声重合。");
+            const displayTime = time - this.values.visual / 1000;
+            const first = Math.ceil(displayTime / PERIOD);
+            for (let index = 0; index < this.nodes.notes.length; index++) {
+                const beat = first + index, y = 88 - (beat * PERIOD - displayTime) * 88;
+                const note = this.nodes.notes[index];
+                note.hidden = !Number.isFinite(y) || beat < 0 || beat >= LEAD_BEATS + TEST_BEATS || y < -10;
+                if (!note.hidden) note.style.transform = "translateY(" + y.toFixed(2) + "px)";
+            }
+        }
+    }
+    release() {
+        this.busy = false; this.mode = null;
+        this.nodes.tap.hidden = this.nodes.track.hidden = true;
+        this.onBusy(false); this.setPolicy(this.locked, this.playing);
+    }
+    finish(result, mode) {
+        this.recommendation = result;
+        this.release();
+        if (mode === "visual") this.status("视觉对齐测试已结束，当前偏移已保存。");
+        else if (!result || result.count < 16) this.status("有效跟拍不足，请重新校准。");
+        else {
+            this.status((result.reliable ? "建议 " + this.signed(result.value) + " ms" : "跟拍波动较大，建议重测") +
+                " · 波动 ±" + result.spread + " ms · 有效 " + result.count + " / " + result.total);
+            this.nodes.apply.hidden = !result.reliable;
+        }
+    }
+    stop(message = "校准已停止。") {
+        if (!this.busy) return;
+        this.calibration.stop(); this.release(); this.status(message);
+    }
+    error(error) {
+        this.calibration.stop(); this.release(); this.status("校准未完成：" + String(error.message || error));
+    }
+}
+exports.offsetValue = offsetValue;
+exports.shiftChartTime = shiftChartTime;
+exports.eventAge = eventAge;
+exports.inputRealTime = inputRealTime;
+exports.summarizeTaps = summarizeTaps;
+exports.makeBeatBuffer = makeBeatBuffer;
+exports.BeatCalibration = BeatCalibration;
+exports.LatencyPanel = LatencyPanel;
 });
 
 require('./standalone-app.js');
