@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111015">
 <meta name="description" content="ChainPhyT：ChainBeeT 谱面游玩模拟器。导入 CBT，使用原版画面和自定义预设预览谱面。">
-<title>ChainPhyT v0.3.2</title>
+<title>ChainPhyT v0.3.3</title>
 <style>:root {color-scheme:dark;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-synthesis:none;color:#eeeaf3;background:#111015;--muted:#b2aabc;--border:#38313f;--accent:#f4c989;--panel:#1c1921;--control:#292331;}
 * {box-sizing:border-box;}[hidden] {display:none!important;}body {margin:0;}button,input,select {font:inherit;}button,select,.file-pick {cursor:pointer;}button,input,select {accent-color:var(--accent);}button:disabled,input:disabled,select:disabled {opacity:.45;cursor:default;}button,select,input[type=number],.file-pick {border:1px solid #514558;border-radius:7px;background:var(--control);color:#f5effa;min-height:44px;}button {padding:8px 16px;touch-action:manipulation;}button:hover:not(:disabled),.file-pick:hover {border-color:#bfa17b;}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {outline:2px solid var(--accent);outline-offset:3px;}button.primary,.file-pick.primary {background:#f2c88b;border-color:#f2c88b;color:#241a13;font-weight:650;}input[type=range] {display:block;width:100%;min-height:36px;margin:0;touch-action:pan-y;}select {width:100%;padding:8px 32px 8px 12px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23c7bccf' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}input[type=number] {min-width:0;width:72px;padding:6px 8px;text-align:right;}
 #preview-main {width:min(1420px,calc(100% - 48px));margin:0 auto;padding:24px 0 20px;}.app-header {display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:24px;}.brand {display:flex;align-items:baseline;gap:12px;min-width:0;}h1 {font-size:26px;letter-spacing:-.7px;margin:0;font-weight:750;}h1 span {color:var(--accent);font-weight:450;}.version {font-size:13px;color:var(--muted);}.file-pick {position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px 17px;font-size:15px;white-space:nowrap;}.file-pick input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}.file-pick:focus-within {outline:2px solid var(--accent);outline-offset:3px;}.file-pick:has(input:disabled) {opacity:.45;cursor:default;}.notice {font-size:15px;line-height:1.6;padding:12px 16px;background:#26202d;border:1px solid #514258;border-radius:8px;margin:0 0 14px;overflow-wrap:anywhere;}.error {color:#ffd1cd;background:#382126;border-color:#694047;}.track-bar {display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:92px;padding-bottom:20px;}.track-copy {min-width:0;}h2 {font-size:21px;line-height:1.45;margin:0 0 5px;overflow-wrap:anywhere;}#track-detail {font-size:14px;line-height:1.6;color:var(--muted);margin:0;overflow-wrap:anywhere;}.chart-field {display:grid;gap:6px;min-width:200px;max-width:40%;font-size:14px;color:var(--muted);}
@@ -38,13 +38,15 @@ html.chainmode-immersive body:-moz-full-screen {background:#000;}
 .position-panel {position:absolute;z-index:21;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 52px);width:min(280px,calc(100% - 20px));padding:12px;border:1px solid #ffe3b950;border-radius:8px;background:#141018f0;color:#f5effa;}
 .position-heading,.position-scale {display:flex;justify-content:space-between;gap:12px;}.position-heading {font-size:14px;}.position-heading output {color:#f4c989;font-variant-numeric:tabular-nums;}.position-panel input {display:block;width:100%;margin:12px 0 4px;min-height:32px;}.position-scale {font-size:12px;color:#c8bfce;}.position-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}.position-actions button {padding:6px 12px;font-size:14px;}
 
-.latency-actions {display:grid;grid-template-columns:1fr 1fr;gap:6px;}.latency-actions button {padding:8px 4px;font-size:13px;}.latency-help {margin:0;font-size:12px;line-height:1.5;}.latency-status {min-height:20px;font-variant-numeric:tabular-nums;}.latency-tap {width:100%;min-height:104px;border-color:var(--accent);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}.latency-track {position:relative;height:112px;overflow:hidden;border:1px solid var(--border);border-radius:7px;background:#15121b;}.latency-line {position:absolute;top:88px;left:12px;right:12px;height:2px;background:var(--accent);}.latency-note {position:absolute;top:-5px;left:calc(50% - 24px);width:48px;height:10px;border-radius:3px;background:#81baff;}#latency-apply {width:100%;}
+.latency-actions {display:grid;grid-template-columns:1fr 1fr;gap:6px;}.latency-actions button {padding:8px 4px;font-size:13px;}#latency-restore {grid-column:1/-1;}.latency-help {margin:0;font-size:12px;line-height:1.5;}.latency-status {min-height:20px;font-variant-numeric:tabular-nums;}
+.calibration-hint {position:absolute;z-index:14;top:12px;left:12px;width:min(360px,48%);pointer-events:none;user-select:none;-webkit-user-select:none;color:#fff5df;font-size:clamp(11px,2vw,15px);line-height:1.5;text-shadow:0 1px 3px #000,0 0 6px #000;}.calibration-hint strong {color:#f4c989;}.calibration-hint p {margin:3px 0 0;}.calibration-controls {position:absolute;z-index:14;top:58px;right:8px;width:min(270px,47%);display:grid;gap:6px;pointer-events:none;color:#fff5df;font-size:12px;text-shadow:0 1px 3px #000;}.calibration-controls button {pointer-events:auto;min-height:32px;padding:5px 4px;font-size:12px;background:#141018c9;border-color:#ffe3b950;}.calibration-row,.calibration-steps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}.calibration-steps {grid-template-columns:repeat(4,minmax(0,1fr));}.calibration-value {display:flex;justify-content:space-between;margin:0 0 4px;font-variant-numeric:tabular-nums;}#calibration-apply {width:100%;}.calibration-controls output {color:#f4c989;}
+
 </style>
 </head>
 <body>
 <main id="preview-main">
   <header class="app-header">
-    <div class="brand"><h1>Chain<span>PhyT</span></h1><span class="version">v0.3.2</span></div>
+    <div class="brand"><h1>Chain<span>PhyT</span></h1><span class="version">v0.3.3</span></div>
     <label class="file-pick primary">导入 CBT<input id="cbt-file" type="file" aria-label="导入 CBT 谱面包" disabled></label>
   </header>
   <noscript><p class="notice error">此查看器未执行网页脚本。请在完整浏览器中打开网页地址，文件预览无法代替浏览器运行。</p></noscript>
@@ -86,6 +88,12 @@ html.chainmode-immersive body:-moz-full-screen {background:#000;}
           </dl>
           <div class="performance-tail"><span>最长 <span id="perf-interval">0.00 ms</span></span><span id="perf-counts">0 Note · 0 特效</span></div>
         </div>
+        <div id="calibration-hint" class="calibration-hint" role="status" aria-live="polite" hidden><strong id="calibration-title"></strong><p id="calibration-message"></p></div>
+        <div id="calibration-controls" class="calibration-controls" aria-label="校准操作" hidden>
+          <div id="calibration-adjust" hidden><label class="calibration-value"><span>画面偏移</span><output id="calibration-value">0 ms</output></label><div class="calibration-steps"><button id="calibration-minus10" type="button" aria-label="画面偏移减10毫秒">−10</button><button id="calibration-minus1" type="button" aria-label="画面偏移减1毫秒">−1</button><button id="calibration-plus1" type="button" aria-label="画面偏移加1毫秒">+1</button><button id="calibration-plus10" type="button" aria-label="画面偏移加10毫秒">+10</button></div></div>
+          <button id="calibration-apply" class="primary" type="button" hidden>应用建议并返回</button>
+          <div class="calibration-row"><button id="calibration-retry" type="button">重新开始</button><button id="calibration-exit" type="button">退出校准</button></div>
+        </div>
       </div></div><button id="position-immersive" class="immersive-position" type="button" aria-label="画布位置" aria-controls="position-panel" aria-expanded="false" hidden>位置</button><button id="exit-immersive" class="immersive-exit" type="button" aria-label="退出全屏" title="退出全屏" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5m11-5h-5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <section id="position-panel" class="position-panel" aria-label="画布位置调整" hidden>
           <label class="position-heading" for="position-offset"><span>上下位置</span><output id="position-value" for="position-offset">0 px</output></label>
@@ -118,12 +126,8 @@ html.chainmode-immersive body:-moz-full-screen {background:#000;}
         <label class="slider-label" for="judgment-offset"><span>判定偏移</span><span class="number-unit"><input id="judgment-offset-number" type="number" min="-500" max="500" step="1" value="0" aria-label="判定偏移毫秒" disabled>ms</span></label>
         <input id="judgment-offset" type="range" min="-500" max="500" step="1" value="0" aria-label="判定偏移" disabled>
         <p class="help latency-help">经常 LATE 可增大，经常 EARLY 可减小。</p>
-        <div class="latency-actions"><button id="latency-start" type="button" disabled>跟拍校准</button><button id="latency-visual-test" type="button" disabled>视觉对齐</button><button id="latency-stop" type="button" disabled>停止</button><button id="latency-restore" type="button" disabled>恢复偏移</button></div>
-        <p class="help latency-help">先听 4 拍，再跟拍 24 次；跟拍时不播放按键音。建议值包含设备延迟与个人跟拍习惯。</p>
-        <button id="latency-tap" class="latency-tap" type="button" aria-label="跟随节拍点击此处，或按空格" hidden>跟随节拍点击此处</button>
-        <div id="latency-track" class="latency-track" role="img" aria-label="方块落到横线时应与节拍声重合" hidden><div class="latency-line"></div><span id="latency-note-0" class="latency-note" hidden></span><span id="latency-note-1" class="latency-note" hidden></span><span id="latency-note-2" class="latency-note" hidden></span></div>
-        <p id="latency-status" class="help latency-status" role="status" aria-live="polite">偏移默认 0 ms，自动保存在当前浏览器。</p>
-        <button id="latency-apply" type="button" hidden disabled>应用建议</button>
+        <div class="latency-actions"><button id="latency-start" type="button" disabled>跟拍校准</button><button id="latency-visual-test" type="button" disabled>画面校准</button><button id="latency-restore" type="button" disabled>恢复偏移</button></div>
+        <p id="latency-status" class="help latency-status" role="status" aria-live="polite">先跟拍校准，再调整画面。偏移自动保存在当前浏览器。</p>
       </div></details>
       <details id="custom-preview-panel" class="settings-section" open><summary>自定义预览</summary><div class="section-content presets">
         <label>背景皮肤<select id="background-preset" aria-label="背景皮肤预设" disabled></select></label>
@@ -6769,9 +6773,10 @@ const { FrameProfiler } = require("./preview-performance.js");
 const { PerformancePanel } = require("./preview-performance-panel.js");
 const { RuntimeDiagnostics } = require("./preview-runtime-diagnostics.js");
 const { shareReportFile } = require("./preview-report-share.js");
-const { LatencyPanel, inputRealTime } = require("./preview-latency.js");
+const { LatencyPanel, TapSamples, inputRealTime, shiftChartTime } = require("./preview-latency.js");
+const { loadCalibrationPackage, BEAT_PERIOD, WARMUP_BEATS, CALIBRATION_BEATS } = require("./preview-calibration-data.js");
 const originalNoteColors = require("./preview-note-color.js").defaults;
-const VERSION = "0.3.2";
+const VERSION = "0.3.3";
 const elements = new Map();
 const E = id => {
     const node = elements.get(id) || document.getElementById(id);
@@ -6842,17 +6847,17 @@ async function start() {
     await Promise.all([...[atlas, digits, combo, pauseAtlas, charwasp, fontAtlas, resultAtlas, resultNumbers, goldAtlas, resultTile].map(waitForImage), waitForTrackFont(config.trackFont)]);
     const renderer = new PreviewRenderer(assets, atlas, digits, combo,
         E("backdrop"), E("notes"), E("hud"), E("track-labels"), fontAtlas, charwasp, E("hit-effects"));
-    const transport = new PreviewTransport();
+    let transport = new PreviewTransport();
     transport.automaticHitSound = false;
-    const score = new ScoreDisplay();
-    const judgment = new JudgmentSession();
+    let score = new ScoreDisplay();
+    let judgment = new JudgmentSession();
     judgment.offsetMs = latencyValues.judgment;
     renderer.displayOffsetMs = latencyValues.visual;
     renderer.setJudgmentSession(judgment);
     const appearance = new AppearanceStore(preference);
     const records = new RecordStore(preference);
-    const round = new RoundPolicy(preference.getItem("mode"));
-    const gauge = new Gauge(round.mode);
+    let round = new RoundPolicy(preference.getItem("mode"));
+    let gauge = new Gauge(round.mode);
     const resultRenderer = new ResultRenderer({ config: resultConfig, atlas: resultAtlas, numbers: resultNumbers,
         trackFontAtlas: fontAtlas, trackFont: config.trackFont, goldAtlas, goldFont: resultConfig.goldFont,
         tile: resultTile, canvas: E("result-canvas"), shadeCanvas: E("result-shade"), retryButton: E("result-retry") });
@@ -6873,7 +6878,8 @@ async function start() {
     let importSerial = 0, actionSerial = 0, loading = false, preparing = false, requestedPause = false;
     let frame = null, page = null, performancePanel = null, importingPresets = false;
     let latencyPanel = null;
-    const calibrating = () => !!latencyPanel?.busy;
+    let calibration = null;
+    const calibrating = () => calibration !== null;
     let recordId = null, recordSerial = 0, recordPending = false, pendingDeath = false, resultSnapshot = null;
     let drawFrames = 0, maxFrameGap = 0, lastFrameTime = null, maxDrawDuration = 0;
     let previousChartTime = null, maxChartStep = 0, maxRealStep = 0;
@@ -6907,30 +6913,34 @@ async function start() {
         // saved pose without running judgment, transport or score easing again.
         if (page?.active && !["playing","opening","countdown"].includes(transport.state)) {
             const position = transport.position(), at = transport.state === "ready" && position === 0 ? -.000001 : position;
-            renderer.drawNotes(chart, at); renderer.drawHud(score.value, chart, at);
+            const shown = calibration?.mode === "visual" ? shiftChartTime(judgment.clock, at, latencyValues.visual) : at;
+            renderer.drawNotes(chart, shown); renderer.drawHud(calibrating() ? 0 : score.value, calibrating() ? null : chart, shown);
         }
     }
     function resize(source=0) { if (page) page.resize(false,source); else scaleStage(); }
     placeSprite(sceneButton, { ...assets.scene.pauseButton, anchor: [0.5, 0.5] }, assets.atlas, assets.images, sceneHeight);
     for (const [part, id] of [["panel", "pause-panel"], ["continue", "continue"], ["retry", "retry"], ["retire", "retire"], ["ready", "ready-cue"], ["go", "go-cue"]])
         placeSprite(E(id), assets.pausePlacements[part], assets.pauseAtlas, assets.images, sceneHeight);
-    page = new StandalonePage({ pane: E("preview-pane"), main: E("preview-main"), button: E("page-fullscreen"), ratio: sceneWidth / sceneHeight, size: [sceneWidth, sceneHeight], canToggle: () => !!chart && !loading && !preparing && !calibrating(), onChange: () => judgment.clearInput(), resize:scaleStage, diagnostics,
+    page = new StandalonePage({ pane: E("preview-pane"), main: E("preview-main"), button: E("page-fullscreen"), ratio: sceneWidth / sceneHeight, size: [sceneWidth, sceneHeight], canToggle: () => !!chart && !loading && !preparing, onChange: () => judgment.clearInput(), resize:scaleStage, diagnostics,
         compatibilityFullscreen: compatibilityFullscreen.checked });
     latencyPanel = new LatencyPanel({
         nodes: { visualRange: E("visual-offset"), visualNumber: E("visual-offset-number"),
             judgmentRange: E("judgment-offset"), judgmentNumber: E("judgment-offset-number"),
             restore: E("latency-restore"), start: E("latency-start"), visualTest: E("latency-visual-test"),
-            stop: E("latency-stop"), apply: E("latency-apply"), status: E("latency-status"), tap: E("latency-tap"),
-            track: E("latency-track"), notes: [E("latency-note-0"), E("latency-note-1"), E("latency-note-2")] },
-        values: latencyValues, context,
+            status: E("latency-status"), hint: E("calibration-hint"), title: E("calibration-title"), message: E("calibration-message"),
+            controls: E("calibration-controls"), adjust: E("calibration-adjust"), value: E("calibration-value"),
+            minus10: E("calibration-minus10"), minus1: E("calibration-minus1"), plus1: E("calibration-plus1"), plus10: E("calibration-plus10"),
+            retry: E("calibration-retry"), exit: E("calibration-exit"), apply: E("calibration-apply") },
+        values: latencyValues,
         save(kind, value) { save(kind === "visual" ? "visualOffsetMs" : "judgmentOffsetMs", value); },
-        canStart: () => !loading && !preparing && !round.locked && !transport.waiting && transport.state !== "playing" && !document.hidden,
+        canStart: canStartCalibration, onStart: startCalibration, onStop: stopCalibration,
+        onRestart: restartCalibration, onApply: applyCalibration,
         onChange() {
-            judgment.offsetMs = latencyValues.judgment; renderer.displayOffsetMs = latencyValues.visual;
+            judgment.offsetMs = calibration?.mode === "visual" ? 0 : latencyValues.judgment;
+            renderer.displayOffsetMs = calibration?.mode === "visual" ? 0 : latencyValues.visual;
             judgment.clearInput();
             if (frame === null) draw();
         },
-        onBusy() { judgment.clearInput(); policyKey = -1; draw(); },
     });
     if (typeof ResizeObserver === "function") {
         const observer = new ResizeObserver(()=>resize(3));
@@ -6952,6 +6962,7 @@ async function start() {
     }
     function clearResult() { resultRenderer.clear(); resultSnapshot = null; }
     function finishRound(death = false) {
+        if (calibrating()) return;
         if (resultSnapshot || !round.active) return;
         const entryAt=diagnostics.taskStart(true);
         try {
@@ -6999,7 +7010,7 @@ async function start() {
     }
     function draw(scheduled = false, rafTimestamp = null) {
         const now = performance.now()/1000;
-        profiler.begin(now*1000, scheduled && transport.state === "playing");
+        profiler.begin(now*1000, scheduled && transport.state === "playing" && !calibrating());
         profiler.rafTimestamp=rafTimestamp;
         const judgedBefore = profiler.frameActive ? judgment.judgedCount : 0;
         if (transport.state === "playing") {
@@ -7011,18 +7022,25 @@ async function start() {
         if (pendingDeath && !resultSnapshot) finishRound(true);
         const previousState = transport.state, position = transport.update(), state = transport.state;
         const chartTime = state === "ready" && position === 0 ? -0.000001 : position;
-        diagnostics.setRunning(state === "playing" && !resultSnapshot,chartTime);
+        diagnostics.setRunning(state === "playing" && !resultSnapshot && !calibrating(),chartTime);
+        const visualCalibration = calibration?.mode === "visual";
+        const presentedTime = visualCalibration ? shiftChartTime(judgment.clock, chartTime, latencyValues.visual) : chartTime;
         if (!resultSnapshot && chart && (state === "playing" || state === "ended" && previousState === "playing")) {
             if (previousChartTime !== null) {
                 maxChartStep = Math.max(maxChartStep, position-previousChartTime);
                 maxRealStep = Math.max(maxRealStep, judgment.animationTime(position)-judgment.animationTime(previousChartTime));
             }
             previousChartTime = position;
-            const hit = round.free && autoPlay.checked ? judgment.advanceFreeAuto(position, renderer.noteSpeed) : judgment.update(position, renderer.noteSpeed);
+            if (calibration?.mode === "tap" && calibration.phase === "playing") {
+                for (const point of judgment.touches.active.values()) if (point.state === 1) calibration.samples.capture(point.time);
+            }
+            const judgePosition = visualCalibration ? presentedTime : position;
+            const hit = round.free && autoPlay.checked ? judgment.advanceFreeAuto(judgePosition, renderer.noteSpeed) : judgment.update(judgePosition, renderer.noteSpeed);
             if (hit) transport.playHitSound();
-            score.setScore(judgment.score);
+            score.setScore(calibrating() ? 0 : judgment.score);
             gauge.commitFrame(now);
             if (gauge.dead) pendingDeath = true;
+            if (calibration?.mode === "tap" && calibration.phase === "playing" && calibration.samples.complete) completeCalibrationTap();
         } else if (transport.waiting) judgment.touches.update();
         gauge.update(now);
         if (profiler.frameActive) {
@@ -7033,10 +7051,16 @@ async function start() {
         profiler.mark("logic");
         renderer.setGaugeState(round.mode, gauge, profiler.frameActive ? profiler.currentCounters : null);
         profiler.mark("background");
-        renderer.drawNotes(chart, chartTime, profiler.frameActive ? profiler : null);
-        renderer.drawHud(score.update(), chart, chartTime);
+        renderer.drawNotes(chart, presentedTime, profiler.frameActive ? profiler : null);
+        renderer.drawHud(calibrating() ? 0 : score.update(), calibrating() ? null : chart, presentedTime);
         profiler.mark("hud");
-        if (!pendingDeath && state === "ended" && round.active && !resultSnapshot) finishRound(false);
+        if (calibrating() && state === "ended" && calibration.phase === "playing") {
+            if (calibration.mode === "tap") completeCalibrationTap();
+            else if (!preparing) {
+                const session = calibration; session.phase = "restarting";
+                Promise.resolve().then(() => { if (calibration === session) void restartCalibration(true); });
+            }
+        } else if (!pendingDeath && state === "ended" && round.active && !resultSnapshot) finishRound(false);
         text(E("score"), String(score.value).padStart(7, "0"));
         assignChanged(E("score").dataset, { target: String(score.target), combo: String(judgment.combo),
             perfect: String(judgment.counts.perfect), poor: String(judgment.counts.poor),
@@ -7056,9 +7080,9 @@ async function start() {
         const running = !resultSnapshot && (state === "playing" || transport.waiting);
         const action = preparing ? "载入中…" : running ? "暂停" : state === "paused" ? "继续" : state === "ended" ? "已结算" : "播放";
         text(playButton, action); syncPolicy(menu);
-        property(E("auto-label"),"hidden",!autoPlay.checked || !!resultSnapshot);
-        property(sceneButton,"hidden",!chart || menu || transport.waiting || !!resultSnapshot);
-        property(E("page-fullscreen"),"disabled",!chart || loading || preparing || calibrating());
+        property(E("auto-label"),"hidden",!autoPlay.checked || !!resultSnapshot || calibrating());
+        property(sceneButton,"hidden",!chart || menu || transport.waiting || !!resultSnapshot || calibrating());
+        property(E("page-fullscreen"),"disabled",!chart || loading || preparing);
         property(sceneButton,"disabled",loading || preparing || recordPending || calibrating());
         property(sceneButton.dataset,"play",String(!running));
         if (sceneButton.getAttribute("aria-label") !== action) sceneButton.setAttribute("aria-label", action);
@@ -7070,7 +7094,8 @@ async function start() {
             openingCue(readyCue, elapsed - OFFICIAL_OPENING.readyAt);
             openingCue(goCue, elapsed - OFFICIAL_OPENING.goAt);
         } else { property(readyCue,"hidden",true); property(goCue,"hidden",true); }
-        text(E("status"), loading ? "正在读取 CBT" : preparing ? "正在载入音乐" : !chart ? "请选择 CBT 文件" : resultSnapshot ?
+        text(E("status"), calibration ? (calibration.phase === "loading" ? "正在载入校准 CBT" : calibration.phase === "result" ? "校准完成" :
+            calibration.mode === "tap" ? "跟拍校准" : "画面校准") : loading ? "正在读取 CBT" : preparing ? "正在载入音乐" : !chart ? "请选择 CBT 文件" : resultSnapshot ?
             (resultSnapshot.death ? "死亡结算" : "结算") :
             ({ ready: "就绪", opening: "开场准备", playing: "播放中", paused: "已暂停", countdown: "准备继续", ended: "结算" })[state]);
         assignChanged(viewport.dataset, { state: resultSnapshot ? "result" : state, mode: round.mode, locked: String(round.locked),
@@ -7084,13 +7109,9 @@ async function start() {
         }
         property(E("empty-hint"),"hidden",!!chart);
         const resultFrame = resultRenderer.draw(now);
-        if (calibrating() && resultRenderer.active) {
-            property(E("result-retry"), "disabled", true);
-            property(E("result-retry"), "tabIndex", -1);
-            property(E("result-retry").style, "pointerEvents", "none");
-        }
         profiler.mark("interfaceAndResult");
-        performancePanel?.update(now*1000, running);
+        performancePanel?.update(now*1000, running && !calibrating());
+        latencyPanel?.render(position, state);
         profiler.mark("monitor"); profiler.end();
         maxDrawDuration = Math.max(maxDrawDuration, performance.now()/1000-now);
         if (resultFrame.retryFinished) { reset(); void play(); return; }
@@ -7127,31 +7148,45 @@ async function start() {
             asset.decode.buffer = null; asset.decode.status = "idle";
         }
     }
-    function activate(owner, id, next) {
+    function populateCharts(owner) {
+        chartSelect.replaceChildren();
+        for (const [key, entry] of Object.entries(owner?.manifest.charts || {})) {
+            const option = document.createElement("option"); option.value = key;
+            option.textContent = [entry.difficulty, entry.level || ""].filter(String).join(" ") || "谱面 " + key;
+            chartSelect.append(option);
+        }
+    }
+    function updateTrackLabels() {
+        chartSelect.value = activeId;
+        text(E("track-title"), project ? project.manifest.title || "未命名谱面" : "导入你的谱面");
+        if (!project || !chart) { text(E("track-detail"), "支持 CBT 谱面包 · 本地读取"); renderer.setTrackLabels("", "", null); return; }
+        const entry = currentEntry();
+        const grade = [entry.difficulty, entry.level || ""].filter(String).join(" ") || "未标注难度";
+        text(E("track-detail"), [project.manifest.artist, grade, entry.noter ? "谱师 " + entry.noter : "", chart.scoreCount.toLocaleString("zh-CN") + " 个判定点"].filter(Boolean).join(" · "));
+        renderer.setTrackLabels(project.manifest.title, entry.difficulty, round.free ? appearance.labelValue() : null);
+    }
+    function activate(owner, id, next, temporary = false) {
         pause(false);
-        clearResult(); round.reset();
+        if (!temporary) clearResult();
+        round.reset();
         project = owner; activeId = id; chart = next;
         activeAsset = cbt.getAudioAsset(owner, currentEntry().music);
         releaseBuffers(owner, activeAsset);
         const decoded = activeAsset?.decode.buffer;
         transport.reset(chart, decoded ? { context: audioContext, buffer: decoded, bytes: activeAsset.bytes } : null);
         judgment.playbackRate = transport.playbackRate; judgment.reset(chart, autoPlay.checked); score.reset(); renderer.setChart(chart);
-        recordId = null; recordPending = true; resetGauge();
-        const serial = ++recordSerial, asset = activeAsset;
-        void chartRecordId(cbt.getChartData(owner,id), asset, chart.audioStart).then(id => {
-            if (serial !== recordSerial || asset !== activeAsset) return;
-            recordId = id;
-        }).catch(() => {}).finally(() => {
-            if (serial !== recordSerial) return;
-            recordPending = false; if (!round.active) resetGauge(); draw();
-        });
-        chartSelect.value = id;
-        text(E("track-title"), owner.manifest.title || "未命名谱面");
-        const entry = currentEntry();
-        const grade = [entry.difficulty, entry.level || ""].filter(String).join(" ") || "未标注难度";
-        text(E("track-detail"), [owner.manifest.artist, grade, entry.noter ? "谱师 " + entry.noter : "", chart.scoreCount.toLocaleString("zh-CN") + " 个判定点"].filter(Boolean).join(" · "));
-        renderer.setTrackLabels(owner.manifest.title, entry.difficulty, round.free ? appearance.labelValue() : null);
-
+        recordId = null; recordPending = !temporary; resetGauge();
+        if (!temporary) {
+            const serial = ++recordSerial, asset = activeAsset;
+            void chartRecordId(cbt.getChartData(owner,id), asset, chart.audioStart).then(id => {
+                if (serial !== recordSerial || asset !== activeAsset) return;
+                recordId = id;
+            }).catch(() => {}).finally(() => {
+                if (serial !== recordSerial) return;
+                recordPending = false; if (!round.active) resetGauge(); draw();
+            });
+        }
+        updateTrackLabels();
         draw();
     }
     function selectChart(id) {
@@ -7170,12 +7205,7 @@ async function start() {
             const id = Object.keys(owner.manifest.charts)[0], next = makeChart(owner, id);
             if (serial !== importSerial) return false;
             releaseBuffers(project, null);
-            chartSelect.replaceChildren();
-            for (const [key, entry] of Object.entries(owner.manifest.charts)) {
-                const option = document.createElement("option"); option.value = key;
-                option.textContent = [entry.difficulty, entry.level || ""].filter(String).join(" ") || "谱面 " + key;
-                chartSelect.append(option);
-            }
+            populateCharts(owner);
             loading = false;
             activate(owner, id, next);
             return true;
@@ -7192,7 +7222,7 @@ async function start() {
             if (!Audio) throw new Error("当前浏览器未开放网页音频，请在完整浏览器中打开。");
             audioContext = new Audio();
             audioContext.addEventListener("statechange", () => {
-                if (audioContext.state !== "running") latencyPanel?.stop("音频已中断，请重新校准。");
+                if (audioContext.state !== "running") stopCalibration("音频已中断，请重新校准。");
                 if (audioContext.state !== "running" && (transport.state === "playing" || transport.waiting)) pause(true);
             });
         }
@@ -7214,8 +7244,102 @@ async function start() {
         }
         return state.promise;
     }
-    async function play(withCountdown = false) {
-        if (!chart || loading || preparing || calibrating() || recordPending || resultRenderer.active) return false;
+    function canStartCalibration() {
+        return !calibrating() && !loading && !preparing && !importingPresets && !recordPending && !round.locked &&
+            !transport.waiting && transport.state !== "playing" && resultRenderer.retryAt == null && !document.hidden;
+    }
+    async function startCalibration(mode = "tap") {
+        if (!["tap", "visual"].includes(mode) || !canStartCalibration()) return false;
+        const saved = { project, chart, activeId, activeAsset, transport, judgment, score, round, gauge,
+            recordId, recordPending, pendingDeath, resultSnapshot, requestedPause, resultActive: resultRenderer.active,
+            autoPlay: autoPlay.checked, fullGauge: fullGauge.checked,
+            telemetry: { drawFrames,maxFrameGap,lastFrameTime,maxDrawDuration,previousChartTime,maxChartStep,maxRealStep,nextTelemetry } };
+        const session = calibration = { mode, phase: "loading", saved, samples: null, recommendation: null };
+        ++actionSerial; judgment.clearInput();
+        // Preserve the user's paused/finished runtime objects. The temporary
+        // chart uses the same classes and app functions, with its own record-free round.
+        transport = new PreviewTransport(); transport.automaticHitSound = false;
+        transport.completion = saved.transport.completion; transport.onError = saved.transport.onError;
+        judgment = new JudgmentSession(null, mode === "visual");
+        judgment.offsetMs = mode === "visual" ? 0 : latencyValues.judgment;
+        judgment.onJudge = ({type,grade}) => gauge.apply(type,grade);
+        score = new ScoreDisplay(); round = new RoundPolicy("free"); gauge = new Gauge("free");
+        project = chart = activeAsset = null; activeId = "";
+        recordId = null; recordPending = false; pendingDeath = false; resultSnapshot = null; requestedPause = false;
+        resultRenderer.active = false;
+        for (const id of ["result-canvas", "result-shade", "result-retry"]) E(id).hidden = true;
+        autoPlay.checked = mode === "visual"; modeSelect.value = "free";
+        renderer.setJudgmentSession(judgment); renderer.displayOffsetMs = mode === "visual" ? 0 : latencyValues.visual;
+        latencyPanel.setSession(session); policyKey = -1; clearError(); draw();
+        try {
+            // Resume while still inside the initiating click, before reading ZIP data.
+            const ctx = context(), resumed = ctx.state === "running" ? Promise.resolve() : ctx.resume();
+            const [owner] = await Promise.all([loadCalibrationPackage(mode), resumed]);
+            if (calibration !== session) return false;
+            const id = Object.keys(owner.manifest.charts)[0], next = makeChart(owner,id);
+            populateCharts(owner); activate(owner,id,next,true);
+            session.samples = new TapSamples(chart.audioStart + WARMUP_BEATS * BEAT_PERIOD, BEAT_PERIOD, CALIBRATION_BEATS);
+            session.phase = "playing";
+            if (!await play(false, false, true)) {
+                if (calibration === session) stopCalibration("校准未能开始，请重试。");
+                return false;
+            }
+            return calibration === session;
+        } catch (cause) {
+            if (calibration === session) stopCalibration("校准未完成：" + String(cause.message || cause));
+            return false;
+        }
+    }
+    function completeCalibrationTap() {
+        if (!calibration || calibration.mode !== "tap" || calibration.phase !== "playing") return;
+        transport.pause(); judgment.clearInput(); requestedPause = false; round.end();
+        calibration.recommendation = calibration.samples.result(); calibration.phase = "result";
+        policyKey = -1;
+    }
+    async function restartCalibration(loop = false) {
+        if (!calibration || calibration.phase === "loading" || preparing) return false;
+        const session = calibration;
+        ++actionSerial; transport.pause(); judgment.clearInput();
+        transport.reset(chart); judgment.reset(chart, session.mode === "visual"); score.reset(); round.reset(); resetGauge();
+        session.samples = new TapSamples(chart.audioStart + WARMUP_BEATS * BEAT_PERIOD, BEAT_PERIOD, CALIBRATION_BEATS);
+        session.recommendation = null; session.phase = "playing"; requestedPause = false; policyKey = -1;
+        const played = await play(false, loop, true);
+        if (!played && calibration === session) stopCalibration("校准播放已中断，请重试。");
+        return played;
+    }
+    function stopCalibration(message = "已退出校准。") {
+        if (!calibration) return false;
+        const saved = calibration.saved, abandoned = transport;
+        ++actionSerial; preparing = false; abandoned.pause();
+        const music = abandoned.music;
+        if (music) {
+            const dispose = () => { if (!music.disposed) music.dispose(); };
+            void music.ready.then(dispose, dispose);
+        }
+        abandoned.musicOutput?.output.disconnect(); abandoned.hitSound?.output.disconnect();
+        ({project,chart,activeId,activeAsset,transport,judgment,score,round,gauge,recordId,recordPending,pendingDeath,resultSnapshot,requestedPause} = saved);
+        ({drawFrames,maxFrameGap,lastFrameTime,maxDrawDuration,previousChartTime,maxChartStep,maxRealStep,nextTelemetry} = saved.telemetry);
+        autoPlay.checked = saved.autoPlay; fullGauge.checked = saved.fullGauge; modeSelect.value = round.mode;
+        resultRenderer.active = saved.resultActive;
+        if (saved.resultActive) for (const id of ["result-canvas", "result-shade", "result-retry"]) E(id).hidden = false;
+        judgment.offsetMs = latencyValues.judgment; judgment.clearInput();
+        renderer.setJudgmentSession(judgment); renderer.displayOffsetMs = latencyValues.visual;
+        renderer.setFullGauge(fullGauge.checked);
+        if (chart) { renderer.setChart(chart); renderer.preparePlayCaches(chart); }
+        calibration = null; latencyPanel.setSession(null); latencyPanel.status(message);
+        populateCharts(project); updateTrackLabels(); syncRate(); policyKey = -1;
+        if (!chart && page.active) void page.exit();
+        draw(); return true;
+    }
+    function applyCalibration() {
+        const result = calibration?.recommendation;
+        if (!result?.reliable || calibration.mode !== "tap" || calibration.phase !== "result") return false;
+        const value = result.value;
+        stopCalibration("已应用判定偏移 " + (value > 0 ? "+" : "") + value + " ms。");
+        return latencyPanel.set("judgment",value);
+    }
+    async function play(withCountdown = false, skipOpening = false, calibrationRequest = false) {
+        if (!chart || loading || preparing || calibrating() && !calibrationRequest || recordPending || resultRenderer.active) return false;
         if (transport.state === "playing" || transport.waiting) return false;
         const serial = ++actionSerial, owner = project, id = activeId, asset = activeAsset;
         preparing = true; clearError(); draw();
@@ -7225,6 +7349,7 @@ async function start() {
             // Resume directly in the user's click before any decode/worker await.
             if (ctx.state !== "running") await ctx.resume();
             transport.setHitSound(ctx, assets.hitSound);
+            if (calibrationRequest) { transport.setSoundVolume(0); transport.setMusicVolume(1); }
             const buffer = await decodeAudio(asset, ctx);
             if (serial !== actionSerial || owner !== project || id !== activeId || document.hidden) {
                 if (asset !== activeAsset) { asset.decode.buffer = null; asset.decode.status = "idle"; }
@@ -7241,10 +7366,11 @@ async function start() {
             }
             renderer.preparePlayCaches(chart);
             const startPosition = transport.position();
-            if (!round.active) performancePanel?.startRun();
-            await transport.play(withCountdown ? RESUME_SECONDS : 0);
+            if (!round.active && !calibrating()) performancePanel?.startRun();
+            await transport.play(withCountdown ? RESUME_SECONDS : 0, skipOpening);
             if (serial !== actionSerial) return false;
             round.begin(transport.playbackRate, autoPlay.checked, startPosition);
+            if (calibrating()) round.usedSeek = true;
             requestedPause = false;
             return true;
         } catch (cause) {
@@ -7357,7 +7483,8 @@ async function start() {
         accepted=true;
         event.preventDefault();
         viewport.setPointerCapture(event.pointerId);
-        judgment.touches.begin(event.pointerId, ...inputPosition(event), capturedInputTime(event));
+        const inputAt = capturedInputTime(event);
+        judgment.touches.begin(event.pointerId, ...inputPosition(event), inputAt);
         E("score").dataset.lastInput = inputPosition(event).map(Math.round).join(",");
         } finally {diagnostics.inputEnd("pointerdown",eventAt,event,accepted);}
     });
@@ -7384,7 +7511,10 @@ async function start() {
     viewport.addEventListener("dblclick", event => {
         if (resultRenderer.active || !overlay.hidden || transport.waiting || !autoPlay.checked) { event.preventDefault(); event.stopPropagation(); }
     });
-    transport.onError = cause => { pause(false); showError("音频播放已停止。", cause); };
+    transport.onError = cause => {
+        if (calibrating()) { stopCalibration("校准音频已停止：" + String(cause.message || cause)); return; }
+        pause(false); showError("音频播放已停止。", cause);
+    };
     const hiSpeed = E("hi-speed");
     hiSpeed.value = String(numeric("hiSpeed", model.HI_SPEED.initial, model.HI_SPEED.min, model.HI_SPEED.max));
     function applyHiSpeed() {
@@ -7485,8 +7615,8 @@ async function start() {
         if (event.target?.closest?.("input,select,textarea,button,summary,a,[contenteditable]")) return;
         if (event.key === " " || event.key === "Enter") { event.preventDefault(); toggle(); }
     });
-    document.addEventListener("visibilitychange", () => { diagnostics.instant("pageEvent",document.hidden?1:2);if (document.hidden) { latencyPanel.stop("页面已切到后台，请重新校准。"); pause(true); } });
-    window.addEventListener("pagehide", () => {diagnostics.instant("pageEvent",3);latencyPanel.stop();pause(false);});
+    document.addEventListener("visibilitychange", () => { diagnostics.instant("pageEvent",document.hidden?1:2);if (document.hidden) { stopCalibration("页面已切到后台，请重新校准。"); pause(true); } });
+    window.addEventListener("pagehide", () => {diagnostics.instant("pageEvent",3);stopCalibration();pause(false);});
     window.addEventListener("pageshow", () => {diagnostics.instant("pageEvent",4);resize(); draw();});
     function performanceContext() {
         return {version:VERSION,title:project?.manifest.title||"",chartId:activeId,difficulty:currentEntry()?.difficulty||"",
@@ -7519,8 +7649,8 @@ async function start() {
     globalThis.ChainPhyT = Object.freeze({
         version: VERSION, importPackage, selectChart, importPresets, setAutoPlay, setMode, setEarlyLate, setLowResolution, setCompatibilityFullscreen,
         setLatencyOffset(kind, value) { return ["visual", "judgment"].includes(kind) && latencyPanel.set(kind, value); },
-        startLatencyCalibration(mode = "tap") { return ["tap", "visual"].includes(mode) ? latencyPanel.start(mode) : Promise.resolve(false); },
-        stopLatencyCalibration() { latencyPanel.stop(); },
+        startLatencyCalibration: startCalibration, stopLatencyCalibration: stopCalibration,
+        restartLatencyCalibration: restartCalibration, applyLatencyCalibration: applyCalibration,
         setPerformanceTracking(value) {
             if(round.locked||loading||preparing||calibrating())return false;
             performancePanel.setEnabled(value);draw();return true;
@@ -7537,6 +7667,9 @@ async function start() {
                 judgments: judgment.snapshot(), hiSpeed: hiSpeed.valueAsNumber,
                 earlyLate: earlyLate.checked, lowResolution: renderer.lowResolution, originalPauseMenu: true, fullscreen:page.snapshot(),
                 latencyOffsetsMs: { ...latencyValues }, calibrating: calibrating(),
+                calibration: calibration ? { mode: calibration.mode, phase: calibration.phase,
+                    samples: calibration.samples?.count || 0, recommendation: calibration.recommendation,
+                    source: "built-in CBT / game viewport" } : null,
                 effectRenderer:renderer.effectRendererState(),
                 performanceTracking:profiler.enabled,performancePanelVisible:profiler.enabled&&performancePanel.visible,performanceSamples:profiler.frames,
                 mode: round.mode, locked: round.locked, gauge: gauge.hp, displayedGauge: gauge.display, pressure: gauge.rawLevel,
@@ -7564,19 +7697,12 @@ start().catch(cause => {
 });
 define('./preview-latency.js', (exports, require) => {
 "use strict";
-const { PreviewMusic } = require("./preview-music.js");
-const PERIOD = .5, LEAD_BEATS = 4, TEST_BEATS = 32, TARGET_TAPS = 24;
-const MIN_OFFSET = -500, MAX_OFFSET = 500;
-const offsetValue = value => Number.isFinite(value) ? Math.round(Math.max(MIN_OFFSET, Math.min(MAX_OFFSET, value))) : null;
-
-// A preference always means real milliseconds, including across rate changes.
+const offsetValue = value => Number.isFinite(value) ? Math.round(Math.max(-500, Math.min(500, value))) : null;
 function shiftChartTime(clock, chartTime, milliseconds) {
     return milliseconds ? clock.toChart(clock.toReal(chartTime) - milliseconds / 1000) : chartTime;
 }
 function eventAge(event, receivedAt) {
     const stamp = event?.timeStamp;
-    // Invalid/epoch-based timestamps fall back to handler time. Ordinary queued
-    // events retain their age; a slow main thread must not turn them into late taps.
     return Number.isFinite(stamp) && stamp > 0 && stamp <= receivedAt + 1 && receivedAt - stamp <= 2000
         ? Math.max(0, receivedAt - stamp) / 1000 : 0;
 }
@@ -7596,99 +7722,30 @@ function summarizeTaps(samples) {
     const reliable = retained.length >= 16 && spread <= 30 && retained.length >= samples.length * .75;
     return { value, spread, reliable, count: retained.length, total: samples.length };
 }
-function makeBeatBuffer(context) {
-    const rate = context.sampleRate, duration = (LEAD_BEATS + TEST_BEATS) * PERIOD + 1;
-    const buffer = context.createBuffer(1, Math.ceil(duration * rate), rate), pcm = buffer.getChannelData(0);
-    for (let beat = 0; beat < LEAD_BEATS + TEST_BEATS; beat++) {
-        const start = Math.round(beat * PERIOD * rate), frequency = beat % 4 ? 1000 : 1500;
-        for (let frame = 0; frame < Math.round(.028 * rate); frame++) {
-            const t = frame / rate;
-            pcm[start + frame] = .45 * Math.sin(2 * Math.PI * frequency * t) * Math.exp(-t * 180) * Math.min(1, frame / 8);
-        }
-    }
-    return buffer;
-}
 
-// Uses the game's PCM AudioWorklet and its media-position reports, with no
-// automatic outputLatency subtraction: measured compensation includes that path.
-class BeatCalibration {
-    constructor({ onUpdate = () => {}, onFinish = () => {}, onError = () => {}, now = () => performance.now() } = {}) {
-        Object.assign(this, { onUpdate, onFinish, onError, now });
-        this.serial = 0; this.active = false; this.music = null;
+// No audio source, animation loop or input listener lives here. Times arrive
+// from the normal game frame's fresh TouchManager points, before judgment.
+class TapSamples {
+    constructor(firstBeat, period, beats, target = 24) {
+        Object.assign(this, { firstBeat, period, beats, target }); this.samples = new Map();
     }
-    async start(context, mode = "tap") {
-        this.stop();
-        const serial = ++this.serial;
-        this.context = context; this.mode = mode; this.samples = new Map(); this.active = true; this.when = Infinity;
-        let music;
-        try {
-            if (context.state !== "running") await context.resume();
-            if (serial !== this.serial) return false;
-            const buffer = makeBeatBuffer(context);
-            music = new PreviewMusic(context, buffer, buffer.duration, context.destination, error => this.fail(error));
-            this.music = music;
-            await music.ready;
-            if (serial !== this.serial) { this.retireMusic(music); return false; }
-            music.configure(1, false);
-            this.when = context.currentTime + .25;
-            music.start(this.when, 0);
-            this.tick();
-            return true;
-        } catch (error) {
-            if (serial === this.serial) this.fail(error);
-            else this.retireMusic(music);
-            return false;
-        }
-    }
-    position() {
-        if (!this.active || !Number.isFinite(this.when)) return -Infinity;
-        return this.music?.position() ?? this.context.currentTime - this.when;
-    }
-    tap(event, receivedAt = this.now()) {
-        if (!this.active || this.mode !== "tap" || this.context.state !== "running") return false;
-        const at = this.position() - eventAge(event, receivedAt), beat = Math.round(at / PERIOD);
-        if (beat < LEAD_BEATS || beat >= LEAD_BEATS + TEST_BEATS || this.samples.has(beat)) return false;
-        const delta = (at - beat * PERIOD) * 1000;
+    get count() { return this.samples.size; }
+    get complete() { return this.count >= this.target; }
+    capture(time) {
+        if (!Number.isFinite(time) || this.complete) return false;
+        const beat = Math.round((time - this.firstBeat) / this.period);
+        if (beat < 0 || beat >= this.beats || this.samples.has(beat)) return false;
+        const delta = (time - this.firstBeat - beat * this.period) * 1000;
         if (Math.abs(delta) > 225) return false;
-        this.samples.set(beat, delta);
-        if (this.samples.size >= TARGET_TAPS) this.finish();
-        return true;
+        this.samples.set(beat, delta); return true;
     }
-    tick() {
-        if (!this.active) return;
-        if (this.context.state !== "running") { this.fail(Error("音频已中断，请重新校准。")); return; }
-        const at = this.position();
-        if (at > (LEAD_BEATS + TEST_BEATS - 1) * PERIOD + .3) { this.finish(); return; }
-        this.onUpdate({ mode: this.mode, time: at, count: this.samples.size });
-        if (this.active) this.frame = requestAnimationFrame(() => { this.frame = null; this.tick(); });
-    }
-    finish() {
-        const mode = this.mode, result = mode === "tap" ? summarizeTaps([...this.samples.values()]) : null;
-        this.stop(); this.onFinish(result, mode);
-    }
-    fail(error) { this.stop(); this.onError(error); }
-    retireMusic(music) {
-        if (!music) return;
-        music.stop();
-        // Let an in-flight load finish before disposing its WASM buffers. The
-        // player's own ready cleanup must not race a second dispose command.
-        const dispose = () => { if (!music.disposed) music.dispose(); };
-        void music.ready.then(dispose, dispose);
-    }
-    stop() {
-        ++this.serial; this.active = false;
-        if (this.frame != null) cancelAnimationFrame(this.frame);
-        this.frame = null;
-        const music = this.music; this.music = null; this.retireMusic(music);
-    }
+    result() { return summarizeTaps([...this.samples.values()]); }
 }
-
+const put = (node, key, value) => { if (node[key] !== value) node[key] = value; };
 class LatencyPanel {
-    constructor({ nodes, values, save, context, canStart, onChange, onBusy }) {
-        Object.assign(this, { nodes, values, save, context, canStart, onChange, onBusy });
-        this.busy = false; this.mode = null; this.recommendation = null;
-        this.calibration = new BeatCalibration({ onUpdate: pose => this.update(pose),
-            onFinish: (result, mode) => this.finish(result, mode), onError: error => this.error(error) });
+    constructor({ nodes, values, save, canStart, onChange, onStart, onStop, onRestart, onApply }) {
+        Object.assign(this, { nodes, values, save, canStart, onChange, onStart, onStop, onRestart, onApply });
+        this.session = null;
         for (const kind of ["visual", "judgment"]) {
             const apply = input => this.set(kind, input.value.trim() ? input.valueAsNumber : NaN);
             nodes[kind + "Range"].addEventListener("input", () => apply(nodes[kind + "Range"]));
@@ -7698,35 +7755,33 @@ class LatencyPanel {
             });
         }
         nodes.restore.addEventListener("click", () => { if (!this.locked && !this.busy) { this.set("visual", 0); this.set("judgment", 0); } });
-        nodes.start.addEventListener("click", () => { void this.start("tap"); });
-        nodes.visualTest.addEventListener("click", () => { void this.start("visual"); });
-        nodes.stop.addEventListener("click", () => this.stop());
-        nodes.apply.addEventListener("click", () => {
-            if (this.recommendation?.reliable && this.set("judgment", this.recommendation.value)) {
-                this.status("已应用判定偏移 " + this.signed(this.values.judgment) + " ms。");
-                nodes.apply.hidden = true;
-            }
-        });
-        nodes.tap.addEventListener("pointerdown", event => {
-            if (event.pointerType === "mouse" && event.button !== 0) return;
-            event.preventDefault(); this.calibration.tap(event);
-        });
-        nodes.tap.addEventListener("keydown", event => {
-            if (event.repeat || ![" ", "Enter"].includes(event.key)) return;
-            event.preventDefault(); event.stopPropagation(); this.calibration.tap(event);
-        });
-        nodes.tap.addEventListener("contextmenu", event => event.preventDefault());
+        nodes.start.addEventListener("click", () => { void this.onStart("tap"); });
+        nodes.visualTest.addEventListener("click", () => { void this.onStart("visual"); });
+        nodes.exit.addEventListener("click", () => this.onStop());
+        nodes.retry.addEventListener("click", () => { void this.onRestart(); });
+        nodes.apply.addEventListener("click", () => this.onApply());
+        for (const [node, amount] of [[nodes.minus10,-10],[nodes.minus1,-1],[nodes.plus1,1],[nodes.plus10,10]])
+            node.addEventListener("click", () => this.set("visual", values.visual + amount));
         this.sync();
     }
+    get busy() { return !!this.session; }
     signed(value) { return value > 0 ? "+" + value : String(value); }
-    status(message) { if (this.nodes.status.textContent !== message) this.nodes.status.textContent = message; }
+    status(message) { put(this.nodes.status, "textContent", message); }
+    setSession(session) {
+        this.session = session;
+        put(this.nodes.hint, "hidden", !session); put(this.nodes.controls, "hidden", !session);
+        if (!session) this.policyKey = null;
+    }
     sync() {
         for (const kind of ["visual", "judgment"]) {
-            this.nodes[kind + "Range"].value = this.nodes[kind + "Number"].value = String(this.values[kind]);
+            const value = String(this.values[kind]);
+            put(this.nodes[kind + "Range"], "value", value); put(this.nodes[kind + "Number"], "value", value);
         }
+        put(this.nodes.value, "textContent", this.signed(this.values.visual) + " ms");
     }
     set(kind, value) {
-        if (this.locked || this.busy && !(this.mode === "visual" && kind === "visual")) { this.sync(); return false; }
+        const visualTest = this.session?.mode === "visual" && this.session.phase !== "loading";
+        if (this.locked || this.busy && !(visualTest && kind === "visual")) { this.sync(); return false; }
         const next = offsetValue(value);
         if (next === null) { this.sync(); return false; }
         const changed = this.values[kind] !== next;
@@ -7735,75 +7790,56 @@ class LatencyPanel {
         return true;
     }
     setPolicy(locked, playing) {
-        this.locked = !!locked; this.playing = !!playing;
-        const key = Number(this.locked) | Number(this.playing) << 1 | Number(this.busy) << 2 |
-            Number(this.mode === "visual") << 3 | Number(!!this.recommendation?.reliable) << 4;
+        this.locked = !!locked;
+        const visualTest = this.session?.mode === "visual" && this.session.phase !== "loading";
+        const startable = !this.busy && this.canStart();
+        const key = Number(this.locked) | Number(!!playing) << 1 | Number(this.busy) << 2 | Number(visualTest) << 3 | Number(startable) << 4;
         if (key === this.policyKey) return;
         this.policyKey = key;
         for (const kind of ["visual", "judgment"]) {
-            const disabled = this.locked || this.busy && !(this.mode === "visual" && kind === "visual");
-            this.nodes[kind + "Range"].disabled = this.nodes[kind + "Number"].disabled = disabled;
+            const disabled = this.locked || this.busy && !(visualTest && kind === "visual");
+            put(this.nodes[kind + "Range"], "disabled", disabled); put(this.nodes[kind + "Number"], "disabled", disabled);
         }
-        this.nodes.restore.disabled = this.locked || this.busy;
-        this.nodes.start.disabled = this.nodes.visualTest.disabled = this.locked || this.playing || this.busy;
-        this.nodes.stop.disabled = !this.busy;
-        this.nodes.apply.disabled = this.locked || this.busy || !this.recommendation?.reliable;
+        put(this.nodes.restore, "disabled", this.locked || this.busy);
+        put(this.nodes.start, "disabled", this.locked || !!playing || !startable);
+        put(this.nodes.visualTest, "disabled", this.locked || !!playing || !startable);
+        for (const node of [this.nodes.minus10,this.nodes.minus1,this.nodes.plus1,this.nodes.plus10]) put(node,"disabled",!visualTest || this.locked);
     }
-    async start(mode) {
-        if (this.busy || this.locked || !this.canStart()) return false;
-        this.busy = true; this.mode = mode; this.recommendation = null;
-        this.nodes.apply.hidden = true; this.nodes.tap.hidden = mode !== "tap"; this.nodes.track.hidden = mode !== "visual";
-        this.status("正在准备节拍…"); this.onBusy(true); this.setPolicy(this.locked, this.playing);
-        try { return await this.calibration.start(this.context(), mode); }
-        catch (error) { this.error(error); return false; }
-    }
-    update({ mode, time, count }) {
-        if (mode === "tap") {
-            this.status(time < LEAD_BEATS * PERIOD ? "准备 · 先听 4 拍" : "跟随节拍点击 · " + count + " / " + TARGET_TAPS);
-        } else {
-            this.status("调整谱面显示偏移，使方块到线时与节拍声重合。");
-            const displayTime = time - this.values.visual / 1000;
-            const first = Math.ceil(displayTime / PERIOD);
-            for (let index = 0; index < this.nodes.notes.length; index++) {
-                const beat = first + index, y = 88 - (beat * PERIOD - displayTime) * 88;
-                const note = this.nodes.notes[index];
-                note.hidden = !Number.isFinite(y) || beat < 0 || beat >= LEAD_BEATS + TEST_BEATS || y < -10;
-                if (!note.hidden) note.style.transform = "translateY(" + y.toFixed(2) + "px)";
-            }
-        }
-    }
-    release() {
-        this.busy = false; this.mode = null;
-        this.nodes.tap.hidden = this.nodes.track.hidden = true;
-        this.onBusy(false); this.setPolicy(this.locked, this.playing);
-    }
-    finish(result, mode) {
-        this.recommendation = result;
-        this.release();
-        if (mode === "visual") this.status("视觉对齐测试已结束，当前偏移已保存。");
-        else if (!result || result.count < 16) this.status("有效跟拍不足，请重新校准。");
-        else {
-            this.status((result.reliable ? "建议 " + this.signed(result.value) + " ms" : "跟拍波动较大，建议重测") +
-                " · 波动 ±" + result.spread + " ms · 有效 " + result.count + " / " + result.total);
-            this.nodes.apply.hidden = !result.reliable;
-        }
-    }
-    stop(message = "校准已停止。") {
-        if (!this.busy) return;
-        this.calibration.stop(); this.release(); this.status(message);
-    }
-    error(error) {
-        this.calibration.stop(); this.release(); this.status("校准未完成：" + String(error.message || error));
+    render(position, state) {
+        const s = this.session, n = this.nodes;
+        if (!s) return;
+        put(n.title, "textContent", s.mode === "tap" ? "跟拍校准" : "画面校准");
+        put(n.adjust, "hidden", s.mode !== "visual");
+        put(n.retry, "disabled", s.phase === "loading" || this.locked);
+        put(n.apply, "hidden", s.phase !== "result" || !s.recommendation?.reliable);
+        let message;
+        if (s.phase === "loading") message = "正在载入内置 CBT…";
+        else if (s.phase === "result") {
+            const r = s.recommendation;
+            message = !r || r.count < 16 ? "有效跟拍不足，请重新开始。" :
+                (r.reliable ? "建议 " + this.signed(r.value) + " ms" : "跟拍波动较大，建议重测") +
+                " · 波动 ±" + r.spread + " ms · 有效 " + r.count + " / " + r.total;
+        } else if (state === "opening" || state === "countdown") message = "可按平时方式进入全屏。";
+        else if (s.mode === "visual") message = "调整偏移，使 Note 到线时与节拍声重合；无需打击 Note。";
+        else if (position < s.samples.firstBeat - .225) message = "先听 4 拍，再跟随声音点击原游玩区域。";
+        else message = "跟随声音点击 · " + s.samples.count + " / " + s.samples.target;
+        put(n.message, "textContent", message);
     }
 }
-exports.offsetValue = offsetValue;
-exports.shiftChartTime = shiftChartTime;
-exports.eventAge = eventAge;
-exports.inputRealTime = inputRealTime;
-exports.summarizeTaps = summarizeTaps;
-exports.makeBeatBuffer = makeBeatBuffer;
-exports.BeatCalibration = BeatCalibration;
-exports.LatencyPanel = LatencyPanel;
+Object.assign(exports, { offsetValue, shiftChartTime, eventAge, inputRealTime, summarizeTaps, TapSamples, LatencyPanel });
+});
+define('./preview-calibration-data.js', (exports, require) => {
+"use strict";
+// Actual ZIP/CBT resources, decoded by the same reader as user-supplied charts.
+const packages = {"tap":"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","visual":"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"};
+exports.loadCalibrationPackage = async kind => {
+    if (!Object.prototype.hasOwnProperty.call(packages, kind)) throw Error("未知校准类型。");
+    const bytes = Uint8Array.from(atob(packages[kind]), character => character.charCodeAt(0));
+    return require("./preview-cbt.js").readCbt(bytes.buffer);
+};
+exports.BEAT_PERIOD = .5;
+exports.WARMUP_BEATS = 4;
+exports.CALIBRATION_BEATS = 48;
 });
 
 require('./standalone-app.js');
