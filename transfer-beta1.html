@@ -18492,6 +18492,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     constructor({canvas,decode,validate,ImageCtor,urlAPI}){
       super({video:null,canvas,decode,validate});
       this.kind='photo';this.stage='读取照片';this.image=null;this.objectURL='';
+      this.details=null;
       this.ImageCtor=ImageCtor||globalThis.Image;this.urlAPI=urlAPI||globalThis.URL;
     }
     cleanup(){
@@ -18519,15 +18520,29 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         const context=this.canvas.getContext('2d');if(!context)throw failure('NotSupportedError');
         const side=Math.min(width,height),regions=[[0,0,width,height]];
         if(Math.max(width,height)>side*1.2)regions.push([(width-side)/2,(height-side)/2,side,side]);
-        for(const [x,y,w,h]of regions){
-          this.current();const scale=Math.min(1,1600/Math.max(w,h));
-          this.canvas.width=Math.max(1,Math.round(w*scale));this.canvas.height=Math.max(1,Math.round(h*scale));
+        // Screen photos can fail at one sampling scale and decode at another.
+        // Try several bounded sizes, without upscaling or repeating identical pixels.
+        const attempts=[],seen=new Set();
+        for(const limit of [1280,960,1600,800,640,480])for(const [x,y,w,h]of regions){
+          const scale=Math.min(1,limit/Math.max(w,h)),dw=Math.max(1,Math.round(w*scale)),dh=Math.max(1,Math.round(h*scale));
+          const key=[x,y,w,h,dw,dh].join(',');if(seen.has(key))continue;seen.add(key);attempts.push({x,y,w,h,dw,dh});
+        }
+        const details=this.details={width,height,attempts:0,decoderErrors:0,decodedWidth:0,decodedHeight:0};
+        let invalid=null;
+        for(const {x,y,w,h,dw,dh}of attempts){
+          this.current();details.attempts++;this.canvas.width=dw;this.canvas.height=dh;
           context.drawImage(image,x,y,w,h,0,0,this.canvas.width,this.canvas.height);
           const pixels=context.getImageData(0,0,this.canvas.width,this.canvas.height);
-          const code=this.decode(pixels.data,pixels.width,pixels.height,{inversionAttempts:'attemptBoth'});
-          if(code&&typeof code.data==='string')return this.validate(code.data);
+          let code;
+          try{code=this.decode(pixels.data,pixels.width,pixels.height,{inversionAttempts:'attemptBoth'});}
+          catch(_){details.decoderErrors++;}
+          if(code&&typeof code.data==='string'){
+            try{const pair=this.validate(code.data);this.current();details.decodedWidth=dw;details.decodedHeight=dh;return pair;}
+            catch(error){this.current();invalid=error;}
+          }
           await this.wait(new Promise(resolve=>{this.timer=setTimeout(resolve,0);}),1000);
         }
+        if(invalid)throw invalid;
         throw failure('PhotoNoCodeError');
       }finally{this.finished=true;this.cleanup();for(const abort of [...this.waiters])abort();}
     }
@@ -18539,7 +18554,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 <script>
 (function () {
   'use strict';
-  const VERSION = '1.1.1';
+  const VERSION = '1.1.2';
   const config = window.CET2CPT_CONFIG;
   const sender = config.role === 'sender';
   const $ = id => document.getElementById('ct-' + id);
@@ -18686,6 +18701,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           '照片识码失败，可再点上方按钮重试，或使用下方配对链接。';
       }
     } finally {
+      if (task.details) {
+        const d = task.details;
+        log('照片识码：原图 ' + d.width + '×' + d.height + '，尝试 ' + d.attempts + ' 次' +
+          (pair ? '，成功尺寸 ' + d.decodedWidth + '×' + d.decodedHeight : '，未完成识码') +
+          (d.decoderErrors ? '，解码异常 ' + d.decoderErrors + ' 次' : ''));
+      }
       task.cancel(); if (state.scanTask === task) state.scanTask = null;
       if (!state.scanTask) $('scanArea').hidden = true; updateButtons();
     }
