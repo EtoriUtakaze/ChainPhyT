@@ -8022,7 +8022,8 @@ require('./standalone-app.js');
     </div>
     <div id="ct-receiverPanel" hidden>
       <button id="ct-scan" type="button">扫码配对</button>
-      <p class="ct-help">扫描电脑 CET 中“发送到手机”的二维码，在当前页面配对。识别完成会自动关闭相机；画面只在本机处理，不录制或上传。</p>
+      <input id="ct-scanPhoto" type="file" accept="image/*" hidden aria-label="拍摄或选择配对二维码照片"><canvas id="ct-photoCanvas" hidden></canvas>
+      <p class="ct-help">扫描电脑 CET 中“发送到手机”的二维码，在当前页面配对。实时相机不可用时，同一按钮会切换为拍照／选图识码。画面和照片只在本机处理，不录制或上传；识别完成会关闭相机。</p>
       <div id="ct-scanArea" hidden><video id="ct-scanVideo" muted autoplay playsinline hidden aria-label="二维码相机预览"></video><canvas id="ct-scanCanvas" hidden></canvas><button id="ct-cancelScan" type="button">关闭相机</button></div>
       <p id="ct-scanStatus" class="ct-help" role="status" aria-live="polite"></p>
       <details><summary>粘贴配对链接</summary><p class="ct-help">无法使用相机时，复制电脑上的配对链接，在这里粘贴。</p><input id="ct-joinLink" type="url" autocomplete="off" spellcheck="false" aria-label="电脑端配对链接"><button id="ct-join" type="button">使用链接配对</button></details>
@@ -18416,6 +18417,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     constructor({video,canvas,decode,validate,onInvalid,mediaDevices}){
       this.video=video;this.canvas=canvas;this.decode=decode;this.validate=validate;this.onInvalid=onInvalid;this.mediaDevices=mediaDevices;
       this.stream=null;this.timer=null;this.waiters=new Set();this.cancelled=false;this.finished=false;this.started=false;
+      this.kind='live';this.stage='准备相机';
     }
     current(){if(this.cancelled)throw failure('AbortError');}
     stopStream(stream){if(stream)for(const track of stream.getTracks())try{track.stop();}catch(_){} }
@@ -18473,23 +18475,71 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       try{
         const devices=this.mediaDevices||navigator.mediaDevices;
         // Execute from the scan button before any await; never request on page load.
+        this.stage='申请相机';
         const request=devices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
         request.then(stream=>{if(this.cancelled||this.finished)this.stopStream(stream);else this.stream=stream;},()=>{});
         granted=await this.wait(request,20000);this.current();this.stream=granted;
+        this.stage='显示相机画面';
         owners.set(this.video,this);this.video.srcObject=granted;this.video.hidden=false;
         const play=this.video.play();if(play&&typeof play.then==='function')await this.wait(play,5000);
+        this.stage='实时识码';
         return await this.wait(this.readCode(),60000);
       }finally{this.finished=true;this.cleanup();this.stopStream(granted);for(const abort of [...this.waiters])abort();}
     }
   }
-  return Object.freeze({Scan});
+  // Photo scanning shares cancellation/timeouts, and owns no camera stream.
+  class PhotoScan extends Scan{
+    constructor({canvas,decode,validate,ImageCtor,urlAPI}){
+      super({video:null,canvas,decode,validate});
+      this.kind='photo';this.stage='读取照片';this.image=null;this.objectURL='';
+      this.ImageCtor=ImageCtor||globalThis.Image;this.urlAPI=urlAPI||globalThis.URL;
+    }
+    cleanup(){
+      clearTimeout(this.timer);this.timer=null;
+      if(this.image){this.image.onload=this.image.onerror=null;try{this.image.src='';}catch(_){}this.image=null;}
+      if(this.objectURL){try{this.urlAPI.revokeObjectURL(this.objectURL);}catch(_){}this.objectURL='';}
+      if(owners.get(this.canvas)===this){owners.delete(this.canvas);this.canvas.width=this.canvas.height=0;}
+    }
+    async run(file){
+      if(this.started)throw failure('InvalidStateError');this.started=true;this.current();
+      try{
+        if(!file||!file.size)throw failure('PhotoEmptyError');
+        if(file.size>32*1048576)throw failure('PhotoSizeError');
+        const type=String(file.type||'').toLowerCase();
+        if(type&&(type.indexOf('image/')!==0||type==='image/svg+xml'))throw failure('PhotoTypeError');
+        if(!this.ImageCtor||!this.urlAPI||!this.urlAPI.createObjectURL)throw failure('NotSupportedError');
+        owners.set(this.canvas,this);
+        const image=this.image=new this.ImageCtor();this.objectURL=this.urlAPI.createObjectURL(file);
+        await this.wait(new Promise((resolve,reject)=>{
+          image.onload=()=>resolve();image.onerror=()=>reject(failure('PhotoReadError'));image.src=this.objectURL;
+        }),20000);
+        this.current();this.stage='识别照片';
+        const width=image.naturalWidth||image.width,height=image.naturalHeight||image.height;
+        if(!(width>0&&height>0))throw failure('PhotoReadError');
+        const context=this.canvas.getContext('2d');if(!context)throw failure('NotSupportedError');
+        const side=Math.min(width,height),regions=[[0,0,width,height]];
+        if(Math.max(width,height)>side*1.2)regions.push([(width-side)/2,(height-side)/2,side,side]);
+        for(const [x,y,w,h]of regions){
+          this.current();const scale=Math.min(1,1600/Math.max(w,h));
+          this.canvas.width=Math.max(1,Math.round(w*scale));this.canvas.height=Math.max(1,Math.round(h*scale));
+          context.drawImage(image,x,y,w,h,0,0,this.canvas.width,this.canvas.height);
+          const pixels=context.getImageData(0,0,this.canvas.width,this.canvas.height);
+          const code=this.decode(pixels.data,pixels.width,pixels.height,{inversionAttempts:'attemptBoth'});
+          if(code&&typeof code.data==='string')return this.validate(code.data);
+          await this.wait(new Promise(resolve=>{this.timer=setTimeout(resolve,0);}),1000);
+        }
+        throw failure('PhotoNoCodeError');
+      }finally{this.finished=true;this.cleanup();for(const abort of [...this.waiters])abort();}
+    }
+  }
+  return Object.freeze({Scan,PhotoScan});
 });
 
 </script>
 <script>
 (function () {
   'use strict';
-  const VERSION = '1.1.0';
+  const VERSION = '1.1.1';
   const config = window.CET2CPT_CONFIG;
   const sender = config.role === 'sender';
   const $ = id => document.getElementById('ct-' + id);
@@ -18504,13 +18554,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     connectTimer: null, closeSignalTimer: null, retryTimer: null, heartbeatTimer: null,
     signalHeartbeatTimer: null, signalLastReply: 0, pairWaitStarted: 0, signalRetries: 0,
     calls: 0, signals: 0, receivedCount: 0, startedAt: 0, controllers: new Set(),
-    manualPeerIP: '', supportsKeepalive: false, incomingBusy: false, scanTask: null, joining: false
+    manualPeerIP: '', supportsKeepalive: false, incomingBusy: false, scanTask: null, joining: false,
+    photoMode: false, photoRequest: null, pendingPhoto: null
   };
   const counters = { offerSent: 0, offerReceived: 0, answerSent: 0, answerReceived: 0,
     candidatesSent: 0, candidatesReceived: 0, candidatesApplied: 0, candidateErrors: 0 };
   const lines = [];
   function openPanel() { $('overlay').hidden = false; $('launch').setAttribute('aria-expanded', 'true'); $('close').focus(); }
-  function closePanel() { cancelScan('相机已关闭。'); $('overlay').hidden = true; $('launch').setAttribute('aria-expanded', 'false'); }
+  function closePanel() { clearPhotoRequest(); cancelScan('识码已取消，相机已关闭。'); $('overlay').hidden = true; $('launch').setAttribute('aria-expanded', 'false'); }
   function canSend() { return Boolean(sender && globalThis.ChainEdiTTransfer && globalThis.ChainEdiTTransfer.canExport()); }
   function readStored(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) { return null; } }
   function savePreferences() {
@@ -18555,10 +18606,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     $('applyIP').disabled = state.busy || state.joining || Boolean(state.scanTask);
     $('applyIP').textContent = state.room && !state.stopped ? '应用 IP 并重新连接' : '保存 IP 地址';
     if (!sender) {
-      const available = Boolean(window.CetQrScanner && window.jsQR && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
+      const available = Boolean(window.CetQrScanner && window.jsQR);
+      const photo = state.photoMode || !liveCameraAvailable();
+      $('scan').textContent = photo ? '拍照／选图识码' : '扫码配对';
       $('scan').disabled = !available || state.busy || state.incomingBusy || state.joining || Boolean(state.scanTask) || document.hidden;
       $('join').disabled = state.busy || state.incomingBusy || state.joining || Boolean(state.scanTask);
-      if (!available && !$('scanStatus').textContent) $('scanStatus').textContent = '当前浏览器无法开启扫码相机，可使用下方配对链接，或用系统扫码器打开。';
+      $('cancelScan').textContent = state.scanTask && state.scanTask.kind === 'photo' ? '取消识别' : '关闭相机';
+      if (!available && !$('scanStatus').textContent) $('scanStatus').textContent = '识码组件尚未准备好，可使用下方配对链接。';
+      else if (photo && !$('scanStatus').textContent) $('scanStatus').textContent = '点击上方按钮，通过系统提供的拍照或照片选择入口识码。';
     }
     $('usage').textContent = '本页配对请求 ' + state.calls + ' 次，信令 ' + state.signals + ' 条；谱面通过设备直连发送。';
     $('launch').dataset.connected = String(state.ready);
@@ -18583,6 +18638,61 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     state.scanTask = null; task.cancel(); $('scanArea').hidden = true;
     if (message) $('scanStatus').textContent = message;
     updateButtons();
+  }
+  function liveCameraAvailable() {
+    return Boolean(window.CetQrScanner && window.jsQR && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
+  }
+  function clearPhotoRequest() { state.photoRequest = state.pendingPhoto = null; }
+  function logScanError(task, error) {
+    const name = error && error.name || 'Error', message = error && error.message || String(error);
+    log('识码失败 · ' + task.stage + ' · ' + name + '：' + String(message).replace(/blob:[^\s]+/g, '[照片地址已省略]').slice(0, 200));
+  }
+  function requestPhoto(automatic = false) {
+    if (sender || state.scanTask || state.joining || state.busy || state.incomingBusy || document.hidden) return;
+    if (hostLocked()) { $('scanStatus').textContent = '请退出游玩或校准后再识码。'; return; }
+    state.photoMode = true; updateButtons();
+    $('scanStatus').textContent = '已切换为拍照／选图识码，请点击上方按钮，拍下或选择电脑上的完整配对二维码。';
+    // A failed asynchronous camera request may outlive the browser's user gesture.
+    // Only auto-open while activation remains; the same button always permits retry.
+    if (automatic && !(navigator.userActivation && navigator.userActivation.isActive)) return;
+    const input = $('scanPhoto'); state.photoRequest = { epoch: state.epoch }; input.value = '';
+    try {
+      if (typeof input.showPicker === 'function') { try { input.showPicker(); } catch (_) { input.click(); } }
+      else input.click();
+      $('scanStatus').textContent = '请在打开的系统界面拍照或选择二维码照片；若未弹出，请再点“拍照／选图识码”。';
+    } catch (error) {
+      state.photoRequest = null;
+      logScanError({ stage: '打开拍照／选图' }, error);
+      $('scanStatus').textContent = '请再次点击“拍照／选图识码”；也可使用下方配对链接。';
+    }
+  }
+  async function readPhoto(file, request) {
+    if (!request || request.epoch !== state.epoch || state.scanTask || state.joining || state.busy || state.incomingBusy) return;
+    if (document.hidden) { state.pendingPhoto = { file, request }; return; }
+    if (hostLocked()) { $('scanStatus').textContent = '请退出游玩或校准后再识码。'; return; }
+    const task = new CetQrScanner.PhotoScan({ canvas: $('photoCanvas'), decode: window.jsQR, validate: parsePairingLink });
+    state.scanTask = task; $('scanArea').hidden = false; $('scanVideo').hidden = true;
+    $('scanStatus').textContent = '正在本机识别照片…'; updateButtons(); let pair;
+    try { pair = await task.run(file); if (state.scanTask !== task || task.cancelled) pair = null; }
+    catch (error) {
+      if (state.scanTask === task && !task.cancelled) {
+        logScanError(task, error);
+        const name = error && error.name;
+        $('scanStatus').textContent = name === 'PhotoNoCodeError' ? '照片中未识别到二维码，请靠近一些并拍全二维码，再点上方按钮重试。' :
+          name === 'PhotoSizeError' ? '照片过大，请选择不超过 32 MB 的普通照片。' :
+          name === 'PhotoTypeError' ? '请选择二维码照片。' : name === 'PhotoEmptyError' ? '没有选到照片，请重试。' :
+          name === 'PhotoReadError' || name === 'TimeoutError' ? '无法读取这张照片，请重拍或换一张照片。' :
+          error && error.message && error.message.includes('不是有效的 CET') ? '照片中的二维码不是有效的 CET 配对码，请重新拍摄电脑上的二维码。' :
+          '照片识码失败，可再点上方按钮重试，或使用下方配对链接。';
+      }
+    } finally {
+      task.cancel(); if (state.scanTask === task) state.scanTask = null;
+      if (!state.scanTask) $('scanArea').hidden = true; updateButtons();
+    }
+    if (pair && request.epoch === state.epoch && !document.hidden) {
+      $('scanStatus').textContent = '照片中的二维码已识别，正在当前页面配对。';
+      try { await joinReceiver(pair); } catch (error) { showError(error); }
+    }
   }
   async function joinReceiver(pair) {
     if (sender || state.joining || state.busy || state.incomingBusy) return;
@@ -18618,24 +18728,25 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   async function startScan() {
     if (sender || state.scanTask || state.joining || state.busy || state.incomingBusy || document.hidden) return;
     if (hostLocked()) { $('scanStatus').textContent = '请退出游玩或校准后再扫码。'; return; }
-    if (!window.CetQrScanner || !window.jsQR || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    if (!window.CetQrScanner || !window.jsQR) return;
+    if (state.photoMode || !liveCameraAvailable()) { requestPhoto(); return; }
+    clearPhotoRequest();
     const epoch = state.epoch;
     $('scanArea').hidden = false; $('scanStatus').textContent = '请允许相机，将电脑配对二维码放入画面；识别完成后会自动关闭相机。';
     const task = new CetQrScanner.Scan({ video: $('scanVideo'), canvas: $('scanCanvas'), decode: window.jsQR, validate: parsePairingLink,
       onInvalid() { if (state.scanTask === task) $('scanStatus').textContent = '识别到了其他二维码，请对准电脑 CET 的谱面快传二维码。'; } });
-    state.scanTask = task; updateButtons(); let pair;
-    try { pair = await task.run(); }
+    state.scanTask = task; updateButtons(); let pair, fallback = false;
+    try { pair = await task.run(); if (state.scanTask !== task || task.cancelled) pair = null; }
     catch (error) {
-      if (state.scanTask === task) {
-        $('scanStatus').textContent = error.name === 'NotAllowedError' ? '未获得相机权限，可粘贴配对链接，或用系统扫码器打开。' :
-          error.name === 'NotFoundError' ? '没有找到相机，可粘贴配对链接。' : error.name === 'TimeoutError' ? '扫码超时，相机已关闭；请调整距离后重试。' :
-          error.name === 'AbortError' ? '相机已关闭。' : '无法完成扫码（' + error.name + '），相机已关闭，可粘贴配对链接。';
+      if (state.scanTask === task && !task.cancelled) {
+        logScanError(task, error); fallback = true;
       }
     } finally {
       task.cancel(); if (state.scanTask === task) state.scanTask = null;
       if (!state.scanTask) $('scanArea').hidden = true;
       updateButtons();
     }
+    if (fallback && epoch === state.epoch && !document.hidden) { requestPhoto(true); return; }
     if (pair && epoch === state.epoch && !document.hidden) {
       $('scanStatus').textContent = '二维码已识别，相机已关闭，正在当前页面配对。';
       try { await joinReceiver(pair); } catch (error) { $('scanStatus').textContent = '相机已关闭，配对未完成；可检查连接状态后重试。'; showError(error); }
@@ -18675,6 +18786,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if (data.transferProtocol !== 1) throw new Error('配对服务尚未更新，请上传本包的 cet2cpt-signal-lab 云函数后重试。');
       if (!data.ok && ['ROOM_NOT_FOUND', 'ROOM_EXPIRED'].includes(data.code) && input.action !== 'close') {
         state.stopped = true; clearPair(); dropPeer(); dropSignal();
+        clearPhotoRequest();
         cancelScan('原配对已失效，相机已关闭，可重新扫码。');
         const message = data.code === 'ROOM_EXPIRED' ? '原配对已到期，请重新创建二维码。' : '本次配对已结束，请重新创建二维码。';
         status(message, 'bad'); log(message); updateButtons();
@@ -19119,6 +19231,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   }
   async function shutdown(closeRoom) {
     state.stopped = true; state.suspended = false; state.epoch++;
+    clearPhotoRequest();
     cancelScan('连接已结束，相机已关闭。');
     clearTimeout(state.retryTimer); state.retryTimer = null;
     try { if (state.dc && state.dc.readyState === 'open') state.dc.send(JSON.stringify({ op: 'bye' })); } catch (_) {}
@@ -19173,7 +19286,17 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   $('remember').addEventListener('change', rememberPair);
   if (!sender) {
     $('scan').addEventListener('click', () => void startScan());
-    $('cancelScan').addEventListener('click', () => cancelScan('相机已关闭，可重新扫码。'));
+    $('cancelScan').addEventListener('click', () => cancelScan('识码已取消，可点击上方按钮重试。'));
+    $('scanPhoto').addEventListener('change', () => {
+      const input = $('scanPhoto'), request = state.photoRequest, file = input.files && input.files[0];
+      state.photoRequest = null; input.value = '';
+      if (!request) return;
+      if (!file) { $('scanStatus').textContent = '已取消拍照／选图，可点击上方按钮重试。'; return; }
+      void readPhoto(file, request);
+    });
+    $('scanPhoto').addEventListener('cancel', () => {
+      if (state.photoRequest) { state.photoRequest = null; $('scanStatus').textContent = '已取消拍照／选图，可点击上方按钮重试。'; }
+    });
     $('join').addEventListener('click', () => {
       try { const pair = parsePairingLink($('joinLink').value); void joinReceiver(pair).catch(showError); }
       catch (error) { showError(error); }
@@ -19185,6 +19308,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) cancelScan('页面进入后台，相机已关闭。');
     updateButtons();
+    if (!document.hidden && state.pendingPhoto) {
+      const pending = state.pendingPhoto; state.pendingPhoto = null; void readPhoto(pending.file, pending.request);
+    }
     if (document.hidden || state.stopped || !state.room) return;
     if (state.ready && state.dc && state.dc.readyState === 'open') {
       state.lastPong = Date.now();
@@ -19193,6 +19319,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   });
   window.addEventListener('online', () => { if (state.room && !state.ready && !state.stopped) reconnect().catch(showError); });
   window.addEventListener('pagehide', () => {
+    clearPhotoRequest();
     cancelScan('页面已离开，相机已关闭。');
     if (state.stopped || !state.room) return;
     // 页面暂停 / 刷新不等于用户主动结束，保留房间供恢复时重新握手。
