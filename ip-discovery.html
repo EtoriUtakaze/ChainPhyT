@@ -1,0 +1,183 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>CET2CPT 地址发现检测 v0.1.0</title>
+<style>:root{color-scheme:dark;font:15px/1.65 system-ui,-apple-system,"Microsoft YaHei",sans-serif;background:#111015;color:#eeeaf3}*{box-sizing:border-box}body{margin:0;padding:22px 14px}main{max-width:820px;margin:auto}h1{font-size:23px;margin:0 0 12px}p{color:#c7bdcf}.panel{background:#1c1921;border:1px solid #514558;border-radius:12px;padding:18px;margin:16px 0}button{padding:11px 14px;margin:8px 8px 0 0;border:1px solid #66546e;border-radius:7px;background:#302837;color:#f4eff7;font:inherit;cursor:pointer;min-height:44px}button.primary{background:#f2c88b;color:#241a13}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid #f2c88b;outline-offset:2px}#status{color:#f2c88b;font-weight:650}.small{font-size:13px}.table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #42364a}video{width:100%;max-height:210px;background:#000;border-radius:7px;margin-top:14px;object-fit:contain}pre,textarea{white-space:pre-wrap;overflow-wrap:anywhere;width:100%;background:#111015;color:#d8cde1;border:1px solid #42364a;border-radius:7px;padding:12px;font:12px/1.6 ui-monospace,monospace}textarea{min-height:200px}[hidden]{display:none!important}a{color:#f2c88b}</style></head><body><main>
+<h1>CET2CPT · 免手填 IP 路径检测</h1>
+<p>本页只判断浏览器能否公开数字地址候选，尚不测试双设备直连，也不更改 CET／CPT。请保持当前电脑热点连接，用手机 Safari 打开本站的 HTTPS 页面。</p>
+<section class="panel"><strong>相机授权是可选的第二步</strong><p class="small">第二步会请求相机，只在本机预览，检测结束或切后台时停止。程序不录制、上传画面，不请求麦克风，也不调用云端配对服务。复制结果只含候选数量和状态，不含具体 IP。</p>
+<button id="normal" class="primary">1. 普通检测</button><button id="camera" disabled>2. 相机授权对照</button><button id="stop" disabled>停止检测</button><button id="reset">刷新并重新开始</button>
+<p id="status" role="status" aria-live="polite"></p><video id="preview" muted autoplay playsinline hidden aria-label="仅本机显示的相机预览"></video></section>
+<section class="panel"><div class="table"><table><thead><tr><th>阶段</th><th>mDNS</th><th>数字 IPv4</th><th>数字 IPv6</th><th>统计中数字 UDP 地址</th><th>收集状态</th></tr></thead><tbody id="rows"></tbody></table></div><p id="verdict"></p><button id="copy">复制检测结果</button><textarea id="report" readonly hidden aria-label="可手动复制的检测结果"></textarea></section>
+<section class="panel small"><p>检测顺序：普通页面 → 明确允许相机并开启 → 停止相机后重新采集。重新开始请刷新此页；刷新不会撤回浏览器保存的相机权限，已有授权可能影响普通检测结果。</p><p>只创建数据通道收集本地候选，不添加视频或音频轨道，不配置 STUN／TURN。数字候选出现，只代表该信息可用于下一步尝试连接，不代表连接必定成功。</p><pre id="log"></pre></section>
+<script>(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;root.CetDiscoveryModel=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  function addressKind(address){
+    address=String(address||'');
+    if(/\.local\.?$/i.test(address))return 'mdns';
+    if(/^\d{1,3}(?:\.\d{1,3}){3}$/.test(address)){
+      const p=address.split('.').map(Number);
+      if(p.some(n=>n>255)||p[0]===0||p[0]===127||p[0]>=224)return 'hidden';
+      return 'ipv4';
+    }
+    if(address.includes(':')&&/^[a-f\d:.%]+$/i.test(address)&&!/^::(?:0|1)?$/.test(address))return 'ipv6';
+    return 'hidden';
+  }
+  function empty(){return {mdns:0,ipv4:0,ipv6:0,hidden:0,udpNumeric:0};}
+  function summarize(entries){
+    const result=empty();
+    for(const entry of entries){
+      const kind=addressKind(entry.address);result[kind]++;
+      if(entry.protocol==='udp'&&(kind==='ipv4'||kind==='ipv6'))result.udpNumeric++;
+    }
+    return result;
+  }
+  function verdict(results){
+    const before=results.find(r=>r.phase==='普通检测'),active=results.find(r=>r.phase==='相机开启时'),after=results.find(r=>r.phase==='相机停止后');
+    if(!before)return '先运行普通检测，再决定是否进行相机授权对照。';
+    if(!active)return '普通检测已完成。相机授权对照需要你另行点击并允许相机；当前结果尚不能判断该辅助路径。';
+    if(active.candidates.udpNumeric>0&&before.candidates.udpNumeric===0){
+      return after&&after.candidates.udpNumeric>0?
+        '发现可验证路径：相机授权后出现数字 UDP 地址，停止相机后仍可见。下一步可测试用这些候选免手填 IP 配对；本页尚未验证双设备连接。':
+        '相机开启时出现数字 UDP 地址。可继续测试在扫码／授权期间建立连接；本页尚未验证双设备连接。';
+    }
+    if(before.candidates.udpNumeric>0)return '普通检测已出现数字 UDP 地址。还需结合双设备连接结果，确认它是否对应可用网络接口。';
+    if(results.some(r=>r.stats.udpNumeric>0))return '信令候选中未见数字 UDP 地址，但本地统计存在数字地址。可研究追加候选，仍需双设备验证。';
+    if(results.some(r=>!r.complete))return '本轮至少有一次候选收集未完成，暂不能据此排除该路径。请保留检测结果。';
+    return '这次相机授权没有提供可用的数字 UDP 地址，该路径在当前浏览器上未奏效。当前已验证的手填 IP 通道仍可继续使用。';
+  }
+  return Object.freeze({addressKind,empty,summarize,verdict});
+});
+</script><script>(function(){
+  'use strict';
+  const $=id=>document.getElementById(id),M=CetDiscoveryModel;
+  const state={run:0,busy:false,stream:null,pc:null,cancels:new Set(),results:[],cameraAttempted:false,lines:[]};
+  function log(text){state.lines.push(new Date().toLocaleTimeString()+' '+text);$('log').textContent=state.lines.join('\n');}
+  function status(text){$('status').textContent=text;}
+  function namedError(name,message){return Object.assign(new Error(message||name),{name});}
+  function current(run){if(run!==state.run)throw namedError('AbortError','检测已取消');}
+  function refresh(){
+    $('normal').disabled=state.busy||state.cameraAttempted||!window.RTCPeerConnection;
+    $('camera').disabled=state.busy||!state.results.some(r=>r.phase==='普通检测')||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia;
+    $('stop').disabled=!state.busy;$('reset').disabled=state.busy;
+  }
+  function render(){
+    $('rows').textContent='';
+    for(const row of state.results){
+      const tr=document.createElement('tr');
+      for(const value of [row.phase,row.candidates.mdns,row.candidates.ipv4,row.candidates.ipv6,row.stats.udpNumeric,row.complete?'完成':'超时未完成']){
+        const td=document.createElement('td');td.textContent=String(value);tr.appendChild(td);
+      }
+      $('rows').appendChild(tr);
+    }
+    $('verdict').textContent=M.verdict(state.results);
+  }
+  function stopStream(stream){
+    if(!stream)return;
+    for(const track of stream.getTracks())try{track.stop();}catch(_){}
+    if(state.stream===stream){state.stream=null;$('preview').srcObject=null;$('preview').hidden=true;}
+  }
+  function cancel(reason){
+    if(!state.busy&&!state.stream)return;
+    state.run++;
+    for(const abort of [...state.cancels])abort();
+    state.cancels.clear();
+    const pc=state.pc;state.pc=null;if(pc)try{pc.close();}catch(_){}
+    stopStream(state.stream);state.busy=false;status(reason);log(reason);refresh();
+  }
+  function bounded(promise,milliseconds,run){
+    return new Promise((resolve,reject)=>{
+      let settled=false;
+      const done=(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);state.cancels.delete(abort);error?reject(error):resolve(value);};
+      const abort=()=>done(namedError('AbortError','检测已取消'));
+      const timer=setTimeout(()=>done(namedError('TimeoutError','操作超时')),milliseconds);
+      state.cancels.add(abort);
+      Promise.resolve(promise).then(value=>{try{current(run);done(null,value);}catch(error){done(error);}},error=>done(error));
+    });
+  }
+  async function collect(phase,run){
+    current(run);status('正在检测：'+phase+'…');
+    const pc=new RTCPeerConnection({iceServers:[],iceTransportPolicy:'all'});state.pc=pc;
+    const candidates=new Map();let finish;
+    const gathered=new Promise(resolve=>{finish=resolve;});
+    pc.onicecandidate=event=>{
+      if(run!==state.run||!event.candidate){if(!event.candidate)finish(true);return;}
+      const raw=event.candidate.candidate||'',fields=raw.trim().split(/\s+/);
+      const type=event.candidate.type||fields[fields.indexOf('typ')+1];
+      if(type!=='host')return;
+      candidates.set(raw,{address:event.candidate.address||fields[4]||'',protocol:String(event.candidate.protocol||fields[2]||'').toLowerCase()});
+    };
+    pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')finish(true);};
+    pc.onicecandidateerror=event=>{if(run===state.run)log(phase+'：候选收集提示，代码 '+Number(event.errorCode||0));};
+    let complete=false;
+    try{
+      pc.createDataChannel('candidate-probe');
+      await bounded((async()=>{const offer=await pc.createOffer();current(run);await pc.setLocalDescription(offer);})(),5000,run);
+      if(pc.iceGatheringState==='complete')finish(true);
+      try{complete=await bounded(gathered,3000,run);}catch(error){if(error.name!=='TimeoutError')throw error;}
+      current(run);
+      const local=[];
+      try{
+        const stats=await bounded(pc.getStats(),1000,run);
+        stats.forEach(report=>{if(report.type==='local-candidate'&&['host','prflx'].includes(report.candidateType))local.push({address:report.address||report.ip||'',protocol:String(report.protocol||'').toLowerCase()});});
+      }catch(error){if(error.name==='AbortError')throw error;log(phase+'：统计读取未完成（'+error.name+'）');}
+      const row={phase,complete:Boolean(complete),candidates:M.summarize(candidates.values()),stats:M.summarize(local)};
+      state.results=state.results.filter(r=>r.phase!==phase);state.results.push(row);render();
+      log(phase+'：'+JSON.stringify(row));return row;
+    }finally{
+      pc.onicecandidate=pc.onicegatheringstatechange=pc.onicecandidateerror=null;
+      try{pc.close();}catch(_){}if(state.pc===pc)state.pc=null;
+    }
+  }
+  async function normal(){
+    if(state.busy)return;
+    const run=++state.run;state.busy=true;state.results=[];render();refresh();
+    try{await collect('普通检测',run);current(run);status('普通检测完成。愿意授权相机时，再点击第二步。');}
+    catch(error){if(run===state.run){status('普通检测失败：'+error.name);log('普通检测失败：'+error.name);}}
+    finally{if(run===state.run){state.busy=false;refresh();}}
+  }
+  async function camera(){
+    if(state.busy||!state.results.some(r=>r.phase==='普通检测'))return;
+    const run=++state.run;state.busy=true;state.cameraAttempted=true;
+    state.results=state.results.filter(r=>r.phase==='普通检测');render();refresh();
+    status('等待相机授权。可以拒绝；若允许，画面仅在本机预览，检测结束后自动关闭。');
+    let stream;
+    try{
+      // Call directly from the user's click; never request media on page load.
+      const request=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:360}}});
+      request.then(late=>{if(run!==state.run)stopStream(late);},()=>{});
+      stream=await bounded(request,20000,run);current(run);state.stream=stream;
+      $('preview').srcObject=stream;$('preview').hidden=false;
+      try{const play=$('preview').play();if(play&&play.catch)play.catch(()=>{});}catch(_){}
+      log('相机已授权并开启；音频未请求。');
+      await collect('相机开启时',run);current(run);
+      stopStream(stream);stream=null;log('相机轨道已停止。');
+      await collect('相机停止后',run);current(run);
+      status('对照检测完成，相机已停止。请复制结果。');
+    }catch(error){
+      if(run===state.run){status('相机对照未完成：'+error.name+'。相机将停止，已完成的结果仍可复制。');log('相机对照未完成：'+error.name);}
+    }finally{
+      stopStream(stream);
+      if(run===state.run){state.run++;state.busy=false;refresh();}
+    }
+  }
+  function copy(){
+    const report=['CET2CPT 地址发现检测 v0.1.0',new Date().toLocaleString(),'来源：'+location.protocol,
+      '浏览器：'+navigator.userAgent,'相机当前是否由本页持有：'+Boolean(state.stream),
+      '只输出数量，不含候选中的具体 IP。','',M.verdict(state.results),'',...state.lines].join('\n');
+    const fallback=()=>{
+      const field=$('report');field.value=report;field.hidden=false;field.select();
+      try{status(document.execCommand('copy')?'结果已复制。':'请手动复制下方结果。');}catch(_){status('请手动复制下方结果。');}
+    };
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(report).then(()=>status('结果已复制。')).catch(fallback);else fallback();
+  }
+  $('normal').addEventListener('click',()=>void normal());
+  $('camera').addEventListener('click',()=>void camera());
+  $('stop').addEventListener('click',()=>cancel('已停止检测，相机已停止。'));
+  $('reset').addEventListener('click',()=>location.reload());
+  $('copy').addEventListener('click',copy);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel('页面进入后台，检测已取消，相机已停止。');});
+  window.addEventListener('pagehide',()=>cancel('页面已离开，检测已取消。'));
+  status(window.RTCPeerConnection?'先点击第一步。相机不会在页面打开时自动启用。':'当前环境没有 WebRTC，请使用完整浏览器打开 HTTPS 页面。');
+  log('检测仅采集本地候选分类；没有配对服务请求、媒体上传或录制。');
+  log('页面来源：'+location.protocol+'；安全上下文：'+Boolean(window.isSecureContext));
+  render();refresh();
+})();
+</script></main></body></html>
