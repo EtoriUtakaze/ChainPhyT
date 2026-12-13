@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111015">
 <meta name="description" content="ChainPhyT：ChainBeeT 谱面游玩模拟器。导入 CBT，使用原版画面和自定义预设预览谱面。">
-<title>ChainPhyT v0.4.0</title>
+<title>ChainPhyT v0.4.1</title>
 <style>:root {color-scheme:dark;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-synthesis:none;color:#eeeaf3;background:#111015;--muted:#b2aabc;--border:#38313f;--accent:#f4c989;--panel:#1c1921;--control:#292331;}
 * {box-sizing:border-box;}[hidden] {display:none!important;}body {margin:0;}button,input,select {font:inherit;}button,select,.file-pick {cursor:pointer;}button,input,select {accent-color:var(--accent);}button:disabled,input:disabled,select:disabled {opacity:.45;cursor:default;}button,select,input[type=number],.file-pick {border:1px solid #514558;border-radius:7px;background:var(--control);color:#f5effa;min-height:44px;}button {padding:8px 16px;touch-action:manipulation;}button:hover:not(:disabled),.file-pick:hover {border-color:#bfa17b;}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {outline:2px solid var(--accent);outline-offset:3px;}button.primary,.file-pick.primary {background:#f2c88b;border-color:#f2c88b;color:#241a13;font-weight:650;}input[type=range] {display:block;width:100%;min-height:36px;margin:0;touch-action:pan-y;}select {width:100%;padding:8px 32px 8px 12px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23c7bccf' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}input[type=number] {min-width:0;width:72px;padding:6px 8px;text-align:right;}
 #preview-main {width:min(1420px,calc(100% - 48px));margin:0 auto;padding:24px 0 20px;}.app-header {display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:24px;}.brand {display:flex;align-items:baseline;gap:12px;min-width:0;}h1 {font-size:26px;letter-spacing:-.7px;margin:0;font-weight:750;}h1 span {color:var(--accent);font-weight:450;}.version {font-size:13px;color:var(--muted);}.file-pick {position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px 17px;font-size:15px;white-space:nowrap;}.file-pick input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}.file-pick:focus-within {outline:2px solid var(--accent);outline-offset:3px;}.file-pick:has(input:disabled) {opacity:.45;cursor:default;}.notice {font-size:15px;line-height:1.6;padding:12px 16px;background:#26202d;border:1px solid #514258;border-radius:8px;margin:0 0 14px;overflow-wrap:anywhere;}.error {color:#ffd1cd;background:#382126;border-color:#694047;}.track-bar {display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:92px;padding-bottom:20px;}.track-copy {min-width:0;}h2 {font-size:21px;line-height:1.45;margin:0 0 5px;overflow-wrap:anywhere;}#track-detail {font-size:14px;line-height:1.6;color:var(--muted);margin:0;overflow-wrap:anywhere;}.chart-field {display:grid;gap:6px;min-width:200px;max-width:40%;font-size:14px;color:var(--muted);}
@@ -60,7 +60,7 @@ html.chainmode-immersive body:-moz-full-screen {background:#000;}
 <body>
 <main id="preview-main">
   <header class="app-header">
-    <div class="brand"><h1>Chain<span>PhyT</span></h1><span class="version">v0.4.0</span></div>
+    <div class="brand"><h1>Chain<span>PhyT</span></h1><span class="version">v0.4.1</span></div>
     <div class="ct-header-actions"><button id="ct-launch" type="button" aria-expanded="false" aria-controls="ct-dialog">谱面快传</button><label class="file-pick primary">导入 CBT<input id="cbt-file" type="file" aria-label="导入 CBT 谱面包" disabled></label></div>
   </header>
   <noscript><p class="notice error">此查看器未执行网页脚本。请在完整浏览器中打开网页地址，文件预览无法代替浏览器运行。</p></noscript>
@@ -169,7 +169,8 @@ html.chainmode-immersive body:-moz-full-screen {background:#000;}
       </div></details>
     </aside>
   </div>
-  <details class="credits" id="release-notes"><summary>更新日志 · v0.4.0</summary>
+  <details class="credits" id="budget-release-notes"><summary>更新日志 · v0.4.1</summary><p>优化谱面快传调用：完整邀请和回复各一次，只有电脑使用短时 WebSocket；保活间隔 10 秒，每轮最多 3 次，第 40 秒截止。超时与断线不自动重试，保留配对供手动重连。需要配套更新 CET、云函数及数据库 schema。</p></details>
+<details class="credits" id="release-notes"><summary>更新日志 · v0.4.1</summary>
     <p>整理谱面快传：按连接状态显示扫码、重试和进度；配对成功后收起面板，已有配对时直接显示“解除配对”。IP、配对链接、使用说明和连接记录集中到“更多选项”。</p>
     <p>同步 CET 预览画布：补充标题缺字回退、字高与基线校准，并将多押连线改为只连接左右相邻的 Note；宽键端点同步处理。</p>
     <p>保留照片识码、多尺寸重试、配对和 IP 记忆，以及 CPT 的 WebGL 打击特效和原有游玩判定。</p>
@@ -6851,7 +6852,7 @@ const { loadCalibrationPackage, BEAT_PERIOD, WARMUP_BEATS, CALIBRATION_BEATS } =
 const { updateChartGeometry } = require("./preview-chart-modifiers.js");
 const { FrameRateLimiter } = require("./preview-frame-limit.js");
 const originalNoteColors = require("./preview-note-color.js").defaults;
-const VERSION = "0.4.0";
+const VERSION = "0.4.1";
 const elements = new Map();
 const E = id => {
     const node = elements.get(id) || document.getElementById(id);
@@ -8095,7 +8096,7 @@ require('./standalone-app.js');
         <button id="ct-changePeer" class="ct-link" type="button" hidden>连接其他电脑</button>
         <details><summary>使用说明</summary>
           <p class="ct-help">电脑发送的 CBT 会直接载入当前画布。游玩或校准期间请先退出再接收。</p>
-          <p class="ct-help">请保持 CPT 在前台。锁屏或切后台后可能断线，返回页面可恢复原配对；配对到期后需重新扫码。</p>
+          <p class="ct-help">请保持 CPT 在前台。锁屏后可能断线，配对仍会保留；请先在电脑重新连接，再在手机重试。每轮最多等待 40 秒，超时不会自动重开。配对到期后需重新扫码。</p>
           <p class="ct-help">右上角 × 只收起面板并保留连接。「解除配对」会结束本次配对，之后需重新扫码。</p>
           <p class="ct-help">实时相机失败后，同一按钮切换到拍照／选图；未弹出选择界面时可再点一次。画面和照片只在本机识别，不录制或上传，结束识码后释放相机。</p>
           <p class="ct-help">勾选记忆后，同一浏览器会回填已应用的 IP。取消勾选可清除保存的配对和 IP。</p>
@@ -18631,25 +18632,21 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 <script>
 (function () {
   'use strict';
-  const VERSION = '0.4.0';
+  const VERSION = '0.4.1';
   const config = window.CET2CPT_CONFIG;
   const sender = config.role === 'sender';
   const $ = id => document.getElementById('ct-' + id);
-  const storageKey = 'cet2cpt:' + config.role + ':pair:v1';
+  const storageKey = 'cet2cpt:' + config.role + ':pair:v2';
   const preferencesKey = 'cet2cpt:' + config.role + ':preferences:v1';
   const state = {
-    endpoint: '', room: '', key: '', client: '', iceUrls: [], expiresAt: 0,
-    ws: null, signalPromise: null, signalCancel: null, signalSerial: 0, pc: null, dc: null, pipe: null,
-    session: '', peerConnection: '', pending: new Map(), signalChain: Promise.resolve(),
-    messageChain: Promise.resolve(), ready: false, everReady: false, stopped: false, suspended: false,
-    busy: false, retries: 0, lastPong: Date.now(), epoch: 0,
-    connectTimer: null, closeSignalTimer: null, retryTimer: null, heartbeatTimer: null,
-    signalHeartbeatTimer: null, signalLastReply: 0, pairWaitStarted: 0, signalRetries: 0,
-    calls: 0, signals: 0, receivedCount: 0, startedAt: 0, controllers: new Set(),
-    manualPeerIP: '', supportsKeepalive: false, incomingBusy: false, scanTask: null, joining: false,
-    photoMode: false, photoRequest: null, pendingPhoto: null,
-    viewKind: '', scanFailed: false, receiving: false, transferFailed: false,
-    receivingName: '', lastReceivedName: '', panelSerial: 0
+    endpoint:'',room:'',key:'',receiverKey:'',client:'',iceUrls:[],expiresAt:0,attempt:'',lastAttempt:'',session:'',
+    ws:null,pc:null,dc:null,pipe:null,signalChain:Promise.resolve(),messageChain:Promise.resolve(),
+    ready:false,everReady:false,stopped:false,suspended:false,paused:true,busy:false,sending:false,closing:false,byeAckResolve:null,epoch:0,lastPong:Date.now(),
+    windowEnd:0,windowTimer:null,roundPromise:null,roundBeats:0,beats:0,
+    heartbeatTimer:null,signalHeartbeatTimer:null,gatherCancel:null,socketCancel:null,controllers:new Set(),
+    calls:0,signals:0,receivedCount:0,startedAt:0,manualPeerIP:'',incomingBusy:false,scanTask:null,joining:false,
+    photoMode:false,photoRequest:null,pendingPhoto:null,viewKind:'',scanFailed:false,receiving:false,transferFailed:false,
+    receivingName:'',lastReceivedName:'',panelSerial:0
   };
   const counters = { offerSent: 0, offerReceived: 0, answerSent: 0, answerReceived: 0,
     candidatesSent: 0, candidatesReceived: 0, candidatesApplied: 0, candidateErrors: 0 };
@@ -18670,18 +18667,23 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     try {
       if (!$('remember').checked || !state.room || state.stopped) { localStorage.removeItem(storageKey); return saved; }
       localStorage.setItem(storageKey, JSON.stringify({ endpoint: state.endpoint, room: state.room, key: state.key,
-        client: state.client, expiresAt: state.expiresAt, peerIP: state.manualPeerIP }));
+        client: state.client, expiresAt: state.expiresAt, peerIP: state.manualPeerIP, receiverKey: sender ? state.receiverKey : undefined, lastAttempt: state.lastAttempt }));
       return saved;
     } catch (_) { warnStorage(); return false; }
   }
   function clearPair() { try { localStorage.removeItem(storageKey); } catch (_) {} }
   const errorText = {
-    CLOUD_OPERATION_FAILED: '云端操作失败：检查 cet2cpt_lab_rooms 集合是否已创建，并查看云函数日志。',
-    INSTALL_TOKEN_MISMATCH: '云函数与电脑端配置不匹配，请使用配套版本。',
-    DEVICE_ALREADY_BOUND: '该二维码已绑定另一台接收设备，请在电脑重新创建房间。',
-    ROOM_EXPIRED: '配对房间已到期，请在电脑重新创建。', ROOM_NOT_FOUND: '配对房间不存在或已结束。',
-    BAD_KEY: '配对凭据不匹配，请重新扫码。', INVALID_SIGNAL: '信令格式被云端拒绝。',
-    STALE_CONNECTION: '旧信令连接已被新的连接替代。', INVALID_WSS_URL: '云端没有返回有效 WSS 地址。'
+    CLOUD_OPERATION_FAILED:'云端操作失败，请确认已上传 cet2cpt_pairing_v2 数据库 schema 和配套云函数。',
+    INSTALL_TOKEN_MISMATCH:'云函数与 CET 配置不匹配，请使用配套版本。',
+    DEVICE_ALREADY_BOUND:'该配对已绑定另一台手机，请在电脑创建新的二维码。',
+    ROOM_EXPIRED:'配对已到期，请在电脑创建新的二维码。',ROOM_NOT_FOUND:'配对不存在，旧版配对需更新后重新创建。',
+    ROOM_CLOSED:'该配对已解除，请重新扫码。',BAD_KEY:'配对凭据不匹配，请重新扫码。',
+    WINDOW_CLOSED:'本轮 40 秒窗口已结束。请先在电脑重新连接，再在手机重试，无需重新扫码。',
+    ANSWER_ALREADY_SENT:'本轮已提交过回复。若连接已断，请先在电脑开启新一轮，再在手机重试。',
+    STALE_ATTEMPT:'收到旧一轮连接信息，本轮已停止；请先在电脑重新连接，再在手机重试。',
+    HEARTBEAT_LIMIT:'本轮保活预算已用完，已暂停；需要时手动开启新一轮。',
+    STALE_CONNECTION:'旧配对窗口已被替换，本页不会自动重试。',INVALID_DESCRIPTION:'完整连接信息无效。',
+    INVALID_WSS_URL:'云端未返回有效配对地址。',INVALID_ACTION:'云函数版本不匹配，请部署配套版本。'
   };
   function log(value) {
     let text = String(value).replace(/(?:https?|wss?):\/\/[^\s]+/g, '[地址已省略]');
@@ -18740,10 +18742,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   }
 
   function updateButtons() {
-    $('send').disabled = !canSend() || state.busy || !state.room || state.stopped;
+    $('send').disabled = !canSend() || state.busy || state.sending || !state.room || state.stopped;
     $('reconnect').disabled = !state.room || state.stopped || state.busy || state.joining || Boolean(state.scanTask);
     $('stop').disabled = !state.room || state.stopped;
-    if (sender) $('create').disabled = state.busy;
+    if (sender) $('create').disabled = state.busy || state.sending || state.closing;
     $('applyIP').disabled = state.busy || state.receiving || state.incomingBusy || state.joining || Boolean(state.scanTask);
     $('applyIP').textContent = state.room && !state.stopped ? '应用并重试' : '保存 IP';
     if (!sender) {
@@ -18756,7 +18758,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if (!available && !$('scanStatus').textContent) setScanStatus('识码组件尚未准备好，可使用下方配对链接。');
       else if (photo && !$('scanStatus').textContent) setScanStatus('点击上方按钮，通过系统提供的拍照或照片选择入口识码。');
     }
-    $('usage').textContent = '本页配对请求 ' + state.calls + ' 次，信令 ' + state.signals + ' 条；谱面通过设备直连发送。';
+    $('usage').textContent = '本页 HTTP ' + state.calls + ' 次、完整信令 ' + state.signals + ' 份、云端保活 ' + state.beats + ' 条；平台连接／断开事件另计。每轮 40 秒，最多 3 次保活。';
     $('launch').dataset.connected = String(state.ready); renderReceiverView();
   }
   function parsePairingLink(value) {
@@ -18766,7 +18768,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if (url.protocol !== 'https:' || url.username || url.password) throw new Error();
       const hash = new URLSearchParams(url.hash.slice(1));
       const room = hash.get('room') || '', key = hash.get('key') || '';
-      if (hash.get('ct') !== '1' || !/^[a-f0-9]{32}$/.test(room) || !/^[a-f0-9]{48}$/.test(key)) throw new Error();
+      if (hash.get('ct') !== '2' || !/^[a-f0-9]{32}$/.test(room) || !/^[a-f0-9]{48}$/.test(key)) throw new Error();
       return { room, key, endpoint: endpointUrl(hash.get('endpoint') || '') };
     } catch (_) { throw new Error('不是有效的 CET 谱面快传配对链接，请扫描电脑“发送到手机”中的二维码。'); }
   }
@@ -18789,7 +18791,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     log('识码失败 · ' + task.stage + ' · ' + name + '：' + String(message).replace(/blob:[^\s]+/g, '[照片地址已省略]').slice(0, 200));
   }
   function requestPhoto(automatic = false) {
-    if (sender || state.scanTask || state.joining || state.busy || state.receiving || state.incomingBusy || document.hidden) return;
+    if (sender || state.scanTask || state.joining || state.busy || state.closing || state.receiving || state.incomingBusy || document.hidden) return;
     if (hostLocked()) { setScanStatus('请退出游玩或校准后再识码。'); return; }
     state.photoMode = true; updateButtons();
     setScanStatus('已切换为拍照／选图，请选择电脑上的配对二维码。');
@@ -18842,38 +18844,28 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
   }
   async function joinReceiver(pair) {
-    if (sender || state.joining || state.busy || state.receiving || state.incomingBusy) return;
+    if (sender || state.joining || state.busy || state.closing || state.receiving || state.incomingBusy) return;
     if (hostLocked()) throw new Error('请退出游玩或校准后再配对。');
     const ip = CetMdnsDiagnostic.privateIPv4($('peerIP').value);
+    const same = state.room === pair.room && state.key === pair.key && state.endpoint === pair.endpoint && !state.stopped;
+    if (same && state.ready) { status('已连接电脑', 'ok'); return; }
     state.joining = true; updateButtons();
     try {
-      const same = state.room === pair.room && state.key === pair.key && state.endpoint === pair.endpoint && !state.stopped;
-      if (!same) {
-        if (state.room && !state.stopped) await shutdown(true);
-        dropPeer(); dropSignal(); state.pending.clear(); state.peerConnection = ''; state.signalChain = Promise.resolve();
-        state.epoch++; state.room = pair.room; state.key = pair.key; state.endpoint = pair.endpoint;
-        state.client = secureClientId(pair.room); state.expiresAt = 0; state.everReady = false;
-        for (const key of Object.keys(counters)) counters[key] = 0;
-      }
-      state.stopped = false; state.suspended = false; state.manualPeerIP = ip; $('peerIP').value = ip;
-      state.retries = state.signalRetries = 0; state.pairWaitStarted = 0; $('endpoint').value = state.endpoint;
+      if (!same && state.room && !state.stopped) await shutdown(true);
+      state.room = pair.room; state.key = pair.key; state.endpoint = pair.endpoint;
+      state.client = secureClientId(pair.room); state.stopped = false; state.manualPeerIP = ip; $('peerIP').value = ip;
+      $('endpoint').value = state.endpoint;
       try {
         const current = new URL(location.href);
-        current.hash = new URLSearchParams({ ct: '1', room: pair.room, key: pair.key, endpoint: pair.endpoint }).toString();
-        if (typeof history !== 'undefined' && history.replaceState) history.replaceState(null, '', current.href);
-      } catch (_) { log('未能更新地址栏；当前页面仍可继续配对。'); }
+        current.hash = new URLSearchParams({ct:'2',room:pair.room,key:pair.key,endpoint:pair.endpoint}).toString();
+        if (typeof history !== 'undefined' && history.replaceState) history.replaceState(null,'',current.href);
+      } catch (_) { log('未能更新地址栏，当前页面仍可配对。'); }
       rememberPair();
-      if (same && state.ready) { status('已连接电脑', 'ok'); return; }
-      status('正在连接电脑…');
-      const epoch = state.epoch, deadline = Date.now() + 45000;
-      while (!globalThis.ChainPhyT && !state.stopped && epoch === state.epoch && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100));
-      if (state.stopped || epoch !== state.epoch) return;
-      if (!globalThis.ChainPhyT) throw new Error('CPT 尚未准备完成，请稍后重试。');
-      if (same) await reconnect(); else await connectSignal();
+      await runRound();
     } finally { state.joining = false; updateButtons(); }
   }
   async function startScan() {
-    if (sender || state.scanTask || state.joining || state.busy || state.receiving || state.incomingBusy || document.hidden) return;
+    if (sender || state.scanTask || state.joining || state.busy || state.closing || state.receiving || state.incomingBusy || document.hidden) return;
     if (hostLocked()) { setScanStatus('请退出游玩或校准后再扫码。'); return; }
     if (!window.CetQrScanner || !window.jsQR) return;
     if (state.photoMode || !liveCameraAvailable()) { requestPhoto(); return; }
@@ -18919,277 +18911,267 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   }
   async function post(input) {
     const controller = new AbortController(); state.controllers.add(controller);
-    const timer = setTimeout(() => controller.abort(), 25000);
+    const allowed = state.windowEnd && input.action !== 'close' ? Math.max(1,Math.min(12000,state.windowEnd-performance.now())) : 12000;
+    const timer = setTimeout(() => controller.abort(), allowed);
     state.calls++; updateButtons();
     try {
-      const response = await fetch(state.endpoint, {
-        method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(input), signal: controller.signal
-      });
-      let data;
-      try { data = JSON.parse(await response.text()); } catch (_) { throw new Error('云端未返回 JSON，请检查 URL 化路径和上传文件。'); }
+      const response = await fetch(state.endpoint,{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',
+        headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(input),signal:controller.signal});
+      let data;try { data = JSON.parse(await response.text()); } catch (_) { throw new Error('云端未返回有效 JSON，请检查云函数上传和 URL 化路径。'); }
       if (data && data.mpserverlessComposedResponse && typeof data.body === 'string') data = JSON.parse(data.body);
       if (!data || data.service !== 'cet2cpt-signal-lab') throw new Error('配对服务地址不正确。');
-      if (data.transferProtocol !== 1) throw new Error('配对服务尚未更新，请上传本包的 cet2cpt-signal-lab 云函数后重试。');
-      if (!data.ok && ['ROOM_NOT_FOUND', 'ROOM_EXPIRED'].includes(data.code) && input.action !== 'close') {
-        state.stopped = true; clearPair(); dropPeer(); dropSignal();
-        clearPhotoRequest();
-        cancelScan('原配对已失效，相机已关闭，可重新扫码。');
-        const message = data.code === 'ROOM_EXPIRED' ? '原配对已到期，请重新创建二维码。' : '本次配对已结束，请重新创建二维码。';
-        status(message, 'bad'); log(message); updateButtons();
+      if (data.pairProtocol !== 2 || data.transferProtocol !== 1) throw new Error('请上传本次配套云函数，并同时更新 CET 和 CPT。');
+      if (!response.ok || !data.ok) {
+        if (['ROOM_NOT_FOUND','ROOM_EXPIRED','ROOM_CLOSED'].includes(data.code) && input.action !== 'close') {
+          clearPair(); state.room = ''; state.key = '';
+          if (!sender) try { const current = new URL(location.href);current.hash = '';if (typeof history !== 'undefined' && history.replaceState) history.replaceState(null,'',current.href); } catch (_) {}
+        }
+        throw new Error(errorText[data.code] || data.code || ('HTTP '+response.status));
       }
-      if (!response.ok || !data.ok) throw new Error(errorText[data.code] || data.code || ('HTTP ' + response.status));
       return data;
     } catch (error) {
-      if (controller.signal.aborted) throw new Error(state.stopped ? '操作已停止。' : 'HTTPS 请求超时，请检查网络或云端日志。');
-      if (error instanceof TypeError) throw new Error('无法访问配对接口，请检查网络和跨源设置。');
+      if (controller.signal.aborted) throw Object.assign(new Error('本轮配对请求已停止，请手动重试。'), { name: state.paused || state.stopped ? 'AbortError' : 'Error' });
+      if (error instanceof TypeError) throw new Error('无法访问配对服务，请检查网络与跨源设置。');
       throw error;
     } finally { clearTimeout(timer); state.controllers.delete(controller); }
   }
-  function identity() { return { room: state.room, role: config.role, key: state.key, client: state.client }; }
+  const PAIR_WINDOW_MS = 40000, HEARTBEAT_MS = 10000, HEARTBEAT_LIMIT = 3;
+  function identity() { return { room: state.room, role: config.role, key: state.key, client: state.client, attempt: state.attempt }; }
+  function activeWindow() { return !state.paused && !state.stopped && state.windowEnd > performance.now(); }
+  function abortPosts() { for (const controller of state.controllers) controller.abort(); state.controllers.clear(); }
   function dropSignal() {
     clearInterval(state.signalHeartbeatTimer); state.signalHeartbeatTimer = null;
-    clearTimeout(state.closeSignalTimer); state.closeSignalTimer = null;
-    state.signalSerial++;
-    if (state.signalCancel) { const cancel = state.signalCancel; state.signalCancel = null; cancel(); }
-    state.signalPromise = null;
+    clearTimeout(state.windowTimer); state.windowTimer = null;
     const ws = state.ws; state.ws = null;
-    if (ws) { try { ws.close(1000, 'signaling finished'); } catch (_) {} }
+    if (state.socketCancel) { const cancel = state.socketCancel; state.socketCancel = null; cancel(); }
+    if (ws) { try { ws.close(1000, 'pairing window finished'); } catch (_) {} }
   }
   function dropPeer() {
-    clearTimeout(state.connectTimer); clearInterval(state.heartbeatTimer);
-    clearTimeout(state.closeSignalTimer); state.closeSignalTimer = null;
-    state.connectTimer = state.heartbeatTimer = null;
+    clearInterval(state.heartbeatTimer); state.heartbeatTimer = null;
+    if (state.gatherCancel) { const cancel = state.gatherCancel; state.gatherCancel = null; cancel(); }
     state.ready = false; state.receiving = false;
     if (state.pipe) state.pipe.dispose(); state.pipe = null;
     const pc = state.pc; state.pc = null; state.dc = null;
     if (pc) { try { pc.close(); } catch (_) {} }
-    state.session = ''; state.messageChain = Promise.resolve();
-    updateButtons();
+    state.messageChain = Promise.resolve(); updateButtons();
+  }
+  function pauseRound(message) {
+    state.paused = true; state.windowEnd = 0; state.epoch++;
+    dropSignal(); dropPeer(); abortPosts();
+    status(message, 'bad'); log(message); updateButtons();
   }
   function failPeer(message) {
-    if (state.stopped || state.suspended) return;
-    const mayRetry = state.everReady;
-    dropPeer(); status(message, 'bad'); log(message);
-    if (mayRetry && state.retries < 2 && !document.hidden && !state.retryTimer) {
-      state.retries++;
-      log('将在 ' + (state.retries * 3) + ' 秒后尝试恢复连接。');
-      state.retryTimer = setTimeout(() => { state.retryTimer = null; reconnect().catch(showError); }, state.retries * 3000);
+    if (state.stopped || state.suspended || state.paused) return;
+    pauseRound(message + ' 本轮已暂停，不会自动重试；需要时手动重新连接。');
+  }
+  function showError(error) {
+    if (error && error.name === 'AbortError') return;
+    if (!state.stopped && !state.suspended) {
+      if (state.pc || state.ws || state.windowEnd) pauseRound(error.message);
+      else { state.paused = true; status(error.message, 'bad'); log(error.message); }
     }
+    updateButtons();
   }
-  function showError(error) { if (!state.stopped && !state.suspended) { status(error.message, 'bad'); log(error.message); } updateButtons(); }
-  function retrySignaling() {
-    if (state.ready || state.stopped || state.suspended || document.hidden || state.retryTimer) return;
-    if (state.signalRetries >= 2) { log('信令自动恢复已尝试两次，请手动点击重新连接。'); return; }
-    state.signalRetries++;
-    log('信令意外断开，将尝试自动恢复（' + state.signalRetries + '/2）。');
-    state.retryTimer = setTimeout(() => { state.retryTimer = null; reconnect().catch(showError); }, state.signalRetries * 2000);
-  }
-  function keepSignalingAlive(ws) {
-    clearInterval(state.signalHeartbeatTimer);
-    state.signalLastReply = Date.now();
-    if (!state.pairWaitStarted) state.pairWaitStarted = Date.now();
-    state.signalHeartbeatTimer = setInterval(() => {
-      if (state.ws !== ws || state.ready || state.stopped || state.suspended || document.hidden) return;
-      if (Date.now() - state.pairWaitStarted > 120000) {
-        dropPeer(); dropSignal();
-        status('等待配对超过两分钟，已暂停云端连接；可点击重新连接。', 'bad');
-        log('等待配对超时，已停止保活，避免持续消耗免费调用额度。'); return;
-      }
-      if (Date.now() - state.signalLastReply > 30000) {
-        log('信令保活超过 30 秒未收到回复，尝试恢复连接。');
-        try { ws.close(); } catch (_) {} return;
-      }
-      if (state.supportsKeepalive && ws.readyState === WebSocket.OPEN) {
-        try { ws.send(JSON.stringify({ ...identity(), type: 'keepalive' })); }
-        catch (_) { try { ws.close(); } catch (_) {} }
-      }
-    }, 10000);
+  function setWindow(data, requestStarted) {
+    if (!Number.isFinite(data.remainingMs) || data.remainingMs <= 0 || !/^[a-f0-9]{32}$/.test(data.attempt || '')) throw new Error('本轮等待已结束，请在电脑重新连接后再让手机重试。');
+    const remaining = Math.min(PAIR_WINDOW_MS, data.remainingMs) - Math.max(0, performance.now() - requestStarted);
+    if (remaining <= 0) throw new Error('配对响应已超过本轮等待期限，请手动重试。');
+    state.attempt = data.attempt; state.session = data.attempt; state.paused = false;
+    state.windowEnd = performance.now() + remaining;
+    clearTimeout(state.windowTimer);
+    state.windowTimer = setTimeout(() => {
+      if (!state.ready && !state.stopped && !state.paused) pauseRound('本轮等待已达到 40 秒，已暂停云端连接。请在电脑开启新一轮，再在手机点击重新连接。');
+    }, remaining);
   }
   function candidateLabel(candidate) {
     const value = candidate && candidate.candidate || '';
     const match = value.match(/\btyp\s+(host|srflx|prflx|relay)\b/);
     return (match ? match[1] : 'unknown') + (/\.local\b/i.test(value) ? '（mDNS）' : '');
   }
-  function sendSignal(payload) {
-    if (!state.ws || state.ws.readyState !== WebSocket.OPEN) throw new Error('配对信令连接已断开，请点击重新连接。');
-    state.ws.send(JSON.stringify({ ...identity(), type: 'signal', payload }));
-    if (payload.kind === 'offer') { counters.offerSent++; log('已发送连接邀请（offer）。'); }
-    if (payload.kind === 'answer') { counters.answerSent++; log('已发送连接回复（answer）。'); }
-    if (payload.kind === 'candidate') { counters.candidatesSent++; log('已发送 ICE 候选：' + candidateLabel(payload.candidate)); }
-    state.signals++; updateButtons();
+  function remoteDescription(description) {
+    if (!description || !['offer','answer'].includes(description.type) || typeof description.sdp !== 'string' || description.sdp.length > 24000 || !description.sdp.startsWith('v=0')) throw new Error('收到的完整连接信息无效。');
+    const lines = description.sdp.split(/\r?\n/), output = []; let added = 0;
+    for (const line of lines) {
+      output.push(line);
+      if (!line.startsWith('a=candidate:')) continue;
+      counters.candidatesReceived++;
+      const extra = CetMdnsDiagnostic.extraCandidate({ candidate: line.slice(2), sdpMid: '0', sdpMLineIndex: 0 }, state.manualPeerIP);
+      if (extra) { output.push('a=' + extra.candidate); added++; }
+    }
+    if (added) log('完整连接信息中追加了 ' + added + ' 条指定局域网 IPv4 候选，保留原自动候选。');
+    return { type: description.type, sdp: output.join('\r\n') };
   }
-  async function connectSignal() {
-    if (state.signalPromise) return state.signalPromise;
-    if (state.ws && state.ws.readyState === WebSocket.OPEN) return;
-    const epoch = state.epoch;
-    const serial = ++state.signalSerial;
-    const attempt = (async () => {
-      const opened = await post({ action: 'socket', ...identity() });
-      if (state.stopped || epoch !== state.epoch || serial !== state.signalSerial) return;
-      state.iceUrls = opened.iceUrls || [];
-      state.supportsKeepalive = Boolean(opened.version);
-      if (state.iceUrls.some(value => !/^stun:[a-z0-9.\-\[\]:]+$/i.test(value))) throw new Error('收到不支持的 ICE 配置。');
-      state.expiresAt = opened.expiresAt;
-      rememberPair();
-      await new Promise((resolve, reject) => {
-        const ws = new WebSocket(opened.url); state.ws = ws;
-        let greeted = false;
-        ws.onopen = () => { if (state.ws === ws) log('配对连接已打开，等待云端确认。'); };
-        const timer = setTimeout(() => { if (!greeted) { state.signalCancel = null; dropSignal(); reject(new Error('云端 WebSocket 配对握手超时。')); } }, 15000);
-        state.signalCancel = () => { clearTimeout(timer); reject(new Error('配对握手已取消。')); };
-        ws.onmessage = event => {
-          if (state.ws !== ws || epoch !== state.epoch) return;
-          state.signalChain = state.signalChain.then(async () => {
-            if (state.ws !== ws || epoch !== state.epoch) return;
-            const message = JSON.parse(event.data);
-            state.signalLastReply = Date.now();
-            if (message.type === 'hello') {
-              greeted = true; clearTimeout(timer); state.signalCancel = null;
-              state.peerConnection = message.peerConnectionId || '';
-              keepSignalingAlive(ws);
-              log('云端配对连接已就绪；连接模式：' + (state.iceUrls.length ? 'STUN 辅助直连' : '局域网直连'));
-              log(message.peerOnline ? '云端报告对端在线。' : '云端报告对端尚未在线。');
-              if (!state.ready) status(message.peerOnline ? '双方已在线，正在建立直连…' : sender ? '等待手机扫码…' : '等待电脑上线…');
-              resolve();
-              if (sender && message.peerOnline) await offer();
-              return;
-            }
-            if (message.type === 'peer') {
-              const changed = state.peerConnection !== message.peerConnectionId;
-              state.peerConnection = message.peerConnectionId;
-              log('收到对端上线提示。');
-              if (sender && !state.ready && (changed || !state.pc)) await offer();
-              return;
-            }
-            if (message.type === 'signal') {
-              if (message.from === config.role) return;
-              // 云端已验证当前连接 ID 和房间凭据。peer 上线提示可能晚于信令到达，
-              // 此处不能依据提示中的旧连接 ID 丢弃合法 SDP / ICE；会话 UUID 仍用于过滤旧回复。
-              await receiveSignal(message.payload); return;
-            }
-            if (message.type === 'keepalive-ack') return;
-            if (message.type === 'signal-ack') { log('云端已转发 ' + message.kind + '。'); return; }
-            if (message.type === 'peer-offline') {
-              if (!state.ready) log('对端的信令暂未在线，等待对端恢复或点击重新连接。');
-              return;
-            }
-            if (message.type === 'room-closed') { shutdown(false); status('本次配对已结束。'); return; }
-            if (message.type === 'error') {
-              const error = new Error(errorText[message.code] || message.code || '配对失败');
-              clearTimeout(timer); reject(error); showError(error); dropSignal();
-            }
-          }).catch(error => { clearTimeout(timer); if (!greeted) reject(error); showError(error); });
-        };
-        ws.onerror = () => { if (state.ws === ws && !greeted) { clearTimeout(timer); reject(new Error('配对服务连接失败，请检查网络后重试。')); } };
-        ws.onclose = event => {
-          clearTimeout(timer);
-          if (state.ws !== ws) return;
-          clearInterval(state.signalHeartbeatTimer); state.signalHeartbeatTimer = null;
-          state.ws = null;
-          log('配对连接关闭，代码 ' + event.code + '。');
-          if (!greeted) reject(new Error('配对握手完成前连接关闭，代码 ' + event.code));
-          else if (!state.ready && !state.stopped && !state.suspended) {
-            log('配对信令意外关闭，代码 ' + event.code + '，正常关闭标记 ' + Boolean(event.wasClean));
-            retrySignaling();
-          }
-        };
-      });
-    })();
-    state.signalPromise = attempt;
-    try { await attempt; } finally { if (state.signalPromise === attempt) state.signalPromise = null; }
-  }
-  function newPeer(session) {
-    dropPeer(); state.session = session;
-    state.pairWaitStarted = Date.now();
+  function newPeer() {
     const pc = new RTCPeerConnection({ iceServers: state.iceUrls.length ? [{ urls: state.iceUrls }] : [] });
     state.pc = pc;
     pc.onicecandidate = event => {
       if (state.pc !== pc || !event.candidate) return;
-      try { sendSignal({ kind: 'candidate', session, candidate: event.candidate.toJSON() }); } catch (error) { log(error.message); }
+      counters.candidatesSent++; log('本机已收集 ICE 候选：' + candidateLabel(event.candidate));
     };
     pc.onicecandidateerror = event => { if (state.pc === pc) log('ICE 候选获取提示，代码 ' + event.errorCode); };
     pc.oniceconnectionstatechange = () => {
       if (state.pc !== pc) return;
       log('ICE 状态：' + pc.iceConnectionState);
-      if (pc.iceConnectionState === 'failed') finishFailedPeer(pc, 'ICE 连接检查失败。');
+      if (pc.iceConnectionState === 'failed') void finishFailedPeer(pc, 'ICE 连接失败。');
     };
     pc.onconnectionstatechange = () => { if (state.pc === pc && pc.connectionState === 'failed') void finishFailedPeer(pc, '设备直连失败。'); };
     pc.ondatachannel = event => attachChannel(event.channel, pc);
-    state.connectTimer = setTimeout(() => {
-      if (state.pc === pc && !state.ready) void finishFailedPeer(pc, '等待设备直连超过 25 秒。');
-    }, 25000);
     return pc;
   }
-  async function finishFailedPeer(pc, prefix, force = false) {
+  async function finishFailedPeer(pc, prefix) {
     if (state.pc !== pc || pc.ctFailurePending) return;
     pc.ctFailurePending = true;
-    clearTimeout(state.connectTimer);
-    const exchanged = Boolean(pc.localDescription && pc.remoteDescription);
-    let timer;
-    try { await Promise.race([diagnostics(), new Promise(resolve => { timer = setTimeout(resolve, 1500); })]); }
-    catch (error) { log('读取连接统计失败：' + error.name); }
-    finally { clearTimeout(timer); }
+    try { await diagnostics(); } catch (_) {}
+    if (state.pc === pc) failPeer(prefix + ' 可在连接帮助中指定局域网 IP。');
+  }
+  async function gathered(pc) {
+    if (state.pc !== pc || state.stopped) throw Object.assign(new Error('连接准备已取消。'), { name: 'AbortError' });
+    if (pc.iceGatheringState !== 'complete') await new Promise((resolve, reject) => {
+      let timer;
+      const clean = () => { clearTimeout(timer); pc.removeEventListener('icegatheringstatechange', check); if (state.gatherCancel === cancel) state.gatherCancel = null; };
+      const cancel = () => { clean(); reject(Object.assign(new Error('地址收集已取消。'), { name: 'AbortError' })); };
+      const check = () => { if (pc.iceGatheringState === 'complete') { clean(); resolve(); } };
+      state.gatherCancel = cancel;
+      pc.addEventListener('icegatheringstatechange', check);
+      timer = setTimeout(() => {
+        clean();
+        if (pc.localDescription && /^a=candidate:/m.test(pc.localDescription.sdp || '')) {
+          log('地址收集等待已达 8 秒，以当前已收集候选一次提交；后续候选不会追加云端调用。'); resolve();
+        } else reject(new Error('地址收集超过 8 秒，尚无可用候选。可检查网络或在电脑清空 STUN 后重试。'));
+      }, 8000);
+      check();
+    });
+    if (state.pc !== pc || state.stopped || state.paused) throw Object.assign(new Error('连接准备已取消。'), { name: 'AbortError' });
+    const result = pc.localDescription;
+    if (!result || typeof result.sdp !== 'string' || result.sdp.length > 24000) throw new Error('本机未生成有效的完整连接信息。');
+    return { type: result.type, sdp: result.sdp };
+  }
+  async function receiveAnswer(message, pc) {
+    if (state.pc !== pc || state.ready || !activeWindow() || message.attempt !== state.attempt || pc.ctAnswerApplied) return;
+    if (message.answer && message.answer.type !== 'answer') throw new Error('收到的手机回复类型无效。');
+    pc.ctAnswerApplied = true;
+    await pc.setRemoteDescription(remoteDescription(message.answer));
     if (state.pc !== pc) return;
-    if (!force && state.ready && state.dc && state.dc.readyState === 'open' &&
-        ['connected', 'completed'].includes(pc.iceConnectionState) && pc.connectionState !== 'failed') {
-      pc.ctFailurePending = false; return;
-    }
-    failPeer(prefix + (exchanged ? '可展开“连接帮助”，填写对端局域网 IPv4 后应用并重连。' :
-      sender ? '尚未收到手机回复，请确认手机已打开更新后的 CPT 页面。' : '尚未完成配对信息交换，请检查电脑页面。'));
+    counters.answerReceived++; counters.candidatesApplied = counters.candidatesReceived;
+    log('已收到手机完整回复，正在建立设备直连。');
   }
-  async function offer() {
-    if (state.stopped || state.ready || !sender) return;
-    const session = CetTransfer.newId();
-    const pc = newPeer(session);
-    attachChannel(pc.createDataChannel('cet2cpt-cbt-v1', { ordered: true }), pc);
-    status('正在连接手机…');
-    const description = await pc.createOffer();
-    if (state.pc !== pc) return;
-    await pc.setLocalDescription(description);
-    sendSignal({ kind: 'offer', session, sdp: pc.localDescription.sdp });
+  async function openSenderSocket(url, pc, epoch) {
+    if (typeof url !== 'string' || !url.startsWith('wss://')) throw new Error('云端未返回有效配对地址。');
+    await new Promise((resolve, reject) => {
+      const socket = new WebSocket(url); state.ws = socket; let greeted = false;
+      const handshake = setTimeout(() => { if (state.ws === socket && !greeted) { reject(new Error('云端配对握手超过 12 秒，本轮已停止。')); } }, Math.min(12000, Math.max(1, state.windowEnd - performance.now())));
+      state.socketCancel = () => { clearTimeout(handshake); if (state.ready) resolve(); else reject(Object.assign(new Error('配对窗口已停止。'), { name: 'AbortError' })); };
+      socket.onmessage = event => {
+        if (state.ws !== socket || state.pc !== pc || state.epoch !== epoch) return;
+        state.signalChain = state.signalChain.then(async () => {
+          if (state.ws !== socket || state.pc !== pc || state.epoch !== epoch || !activeWindow()) return;
+          const message = JSON.parse(event.data);
+          if (message.type === 'hello') {
+            if (message.attempt !== state.attempt) throw new Error('收到过期的配对窗口。');
+            greeted = true; clearTimeout(handshake); state.socketCancel = null;
+            log('本轮云端窗口已就绪：40 秒截止，最多 3 次保活，不自动重连。');
+            status('等待手机扫码，本轮最多等待 40 秒。');
+            resolve();
+            if (state.signalHeartbeatTimer) return;
+            state.signalHeartbeatTimer = setInterval(() => {
+              if (state.ws !== socket || state.ready || state.stopped || state.paused) return;
+              if (!activeWindow()) { pauseRound('本轮 40 秒等待已结束，请手动重新连接。'); return; }
+              if (document.hidden || state.roundBeats >= HEARTBEAT_LIMIT) return;
+              state.roundBeats++;
+              try { socket.send(JSON.stringify({ ...identity(), type: 'keepalive', seq: state.roundBeats })); state.beats++; updateButtons(); }
+              catch (_) { failPeer('云端配对连接已断开。'); }
+            }, HEARTBEAT_MS);
+            return;
+          }
+          if (message.type === 'answer') { await receiveAnswer(message, pc); return; }
+          if (message.type === 'keepalive-ack') return;
+          if (message.type === 'room-closed') { void shutdown(false); return; }
+          if (message.type === 'error') throw new Error(errorText[message.code] || message.code || '配对服务拒绝本轮操作。');
+        }).catch(error => { clearTimeout(handshake); reject(error); if (state.epoch === epoch && state.pc === pc) showError(error); });
+      };
+      socket.onerror = () => { if (state.ws === socket) { clearTimeout(handshake); reject(new Error('云端 WebSocket 失败，本轮已停止，不会自动重试。')); failPeer('云端配对连接失败。'); } };
+      socket.onclose = () => {
+        clearTimeout(handshake);
+        if (state.ws !== socket) return;
+        state.ws = null;
+        if (!greeted) reject(new Error('云端配对在握手前断开。'));
+        if (!state.ready && !state.stopped && !state.paused) failPeer('云端配对意外断开。');
+      };
+    });
   }
-  async function flushCandidates(session, pc) {
-    const candidates = state.pending.get(session) || []; state.pending.delete(session);
-    for (const candidate of candidates) {
-      if (state.pc !== pc) return;
-      try { await pc.addIceCandidate(candidate); counters.candidatesApplied++; }
-      catch (error) { counters.candidateErrors++; log('ICE 候选处理失败：' + error.name); }
-    }
+  function resetRound() {
+    state.epoch++; dropSignal(); dropPeer(); abortPosts();
+    state.paused = false; state.suspended = false; state.stopped = false;
+    state.windowEnd = 0; state.roundBeats = 0; state.signalChain = Promise.resolve();
+    for (const key of Object.keys(counters)) counters[key] = 0;
   }
-  async function receiveSignal(data) {
-    if (state.stopped || !data || !/^[a-f0-9]{32}$/.test(data.session || '')) return;
-    if (data.kind === 'candidate') {
-      counters.candidatesReceived++; log('已收到 ICE 候选：' + candidateLabel(data.candidate));
-      const extra = CetMdnsDiagnostic.extraCandidate(data.candidate, state.manualPeerIP);
-      if (extra) log('已追加指定局域网 IPv4 候选，保留原自动候选。');
-      for (const candidate of extra ? [extra, data.candidate] : [data.candidate]) {
-        if (state.session === data.session && state.pc && state.pc.remoteDescription) {
-          try { await state.pc.addIceCandidate(candidate); counters.candidatesApplied++; }
-          catch (error) { counters.candidateErrors++; log('ICE 候选处理失败：' + error.name); }
-        } else {
-          const list = state.pending.get(data.session) || [];
-          if (list.length < 60 && state.pending.size < 5) { list.push(candidate); state.pending.set(data.session, list); }
-        }
-      }
-      return;
-    }
-    if (data.kind === 'offer' && !sender) {
-      if (state.ready) { log('已建立直连，忽略迟到的重复邀请。'); return; }
-      counters.offerReceived++; log('已收到电脑连接邀请（offer）。');
-      const pc = newPeer(data.session);
-      status('已收到电脑邀请，正在建立直连…');
-      await pc.setRemoteDescription({ type: 'offer', sdp: data.sdp });
-      await flushCandidates(data.session, pc);
-      const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
-      sendSignal({ kind: 'answer', session: data.session, sdp: pc.localDescription.sdp }); return;
-    }
-    if (data.kind === 'answer' && sender && state.pc && state.session === data.session) {
-      const pc = state.pc;
-      counters.answerReceived++; log('已收到手机连接回复（answer）。');
-      await pc.setRemoteDescription({ type: 'answer', sdp: data.sdp });
-      await flushCandidates(data.session, pc);
-    }
+  function validIceUrls(urls) {
+    if (!Array.isArray(urls) || urls.length > 2 || urls.some(url => !/^stun:[a-z0-9.\-\[\]:]+$/i.test(url))) throw new Error('STUN 地址格式不正确，也可以留空。');
+    return urls;
+  }
+  function showPairCode() {
+    if (!sender || !state.receiverKey) return;
+    const mobile = new URL($('receiverURL').value.trim());
+    if (mobile.protocol !== 'https:' || mobile.username || mobile.password) throw new Error('请填写新版 CPT 的完整 HTTPS 网址。');
+    mobile.hash = new URLSearchParams({ ct: '2', room: state.room, key: state.receiverKey, endpoint: state.endpoint }).toString();
+    $('pairLink').value = mobile.href;
+    const qr = qrcode(0, 'M'); qr.addData(mobile.href); qr.make();
+    $('qr').innerHTML = qr.createSvgTag({ cellSize: 5, margin: 20, scalable: true });
+    $('pairPanel').hidden = false;
+    $('expires').textContent = '当前窗口最多 40 秒；超时暂停，手动重试另开一轮。配对可记住至 ' + new Date(state.expiresAt).toLocaleString();
+  }
+  async function senderRound(fresh) {
+    resetRound(); state.busy = true; updateButtons();
+    try {
+      state.endpoint = endpointUrl($('endpoint').value.trim()); $('endpoint').value = state.endpoint;
+      const mobile = new URL($('receiverURL').value.trim());
+      if (mobile.protocol !== 'https:' || mobile.username || mobile.password) throw new Error('请填写新版 CPT 的完整 HTTPS 网址。');
+      state.manualPeerIP = CetMdnsDiagnostic.privateIPv4($('peerIP').value);
+      state.iceUrls = validIceUrls($('stun').value.split(/[\s,]+/).filter(Boolean));
+      if (fresh) { state.room = state.key = state.receiverKey = ''; state.client = CetTransfer.newId(); $('pairPanel').hidden = true; }
+      state.attempt = CetTransfer.newId(); state.session = state.attempt;
+      const epoch = state.epoch, pc = newPeer();
+      attachChannel(pc.createDataChannel('cet2cpt-cbt-v1', { ordered: true }), pc);
+      status('正在本机收集完整连接信息…');
+      await pc.setLocalDescription(await pc.createOffer());
+      const offer = await gathered(pc);
+      if (state.pc !== pc || state.epoch !== epoch) return;
+      const started = performance.now();
+      const opened = await post(fresh ? { action: 'create', installToken: config.installToken, client: state.client, attempt: state.attempt, offer, iceUrls: state.iceUrls } :
+        { action: 'offer', ...identity(), offer, iceUrls: state.iceUrls });
+      if (state.pc !== pc || state.epoch !== epoch) return;
+      if (fresh) { state.room = opened.room; state.key = opened.senderKey; state.receiverKey = opened.receiverKey; }
+      if (!/^[a-f0-9]{32}$/.test(state.room) || !/^[a-f0-9]{48}$/.test(state.key)) throw new Error('云端返回的配对凭据无效。');
+      state.expiresAt = opened.expiresAt; setWindow(opened, started); rememberPair(); showPairCode();
+      counters.offerSent++; state.signals++; log('完整邀请已一次上传，候选不再逐条转发。');
+      await openSenderSocket(opened.url, pc, epoch);
+    } finally { state.busy = false; updateButtons(); }
+  }
+  async function receiverRound() {
+    resetRound(); const epoch = state.epoch;
+    status('正在读取电脑的本轮邀请…');
+    const started = performance.now(), opened = await post({ action: 'read', ...identity() });
+    if (state.stopped || state.epoch !== epoch) return;
+    state.iceUrls = validIceUrls(opened.iceUrls || []); state.expiresAt = opened.expiresAt; setWindow(opened, started); rememberPair();
+    const pc = newPeer();
+    if (!opened.offer || opened.offer.type !== 'offer') throw new Error('电脑邀请类型无效。');
+    await pc.setRemoteDescription(remoteDescription(opened.offer)); counters.offerReceived++;
+    status('正在本机准备完整回复…');
+    await pc.setLocalDescription(await pc.createAnswer());
+    const answer = await gathered(pc);
+    if (state.pc !== pc || state.epoch !== epoch || !activeWindow()) return;
+    try { await post({ action: 'answer', ...identity(), answer }); }
+    catch (error) { if (!state.ready || state.pc !== pc) throw error; log('HTTP 回执未完成，但设备直连已双向确认，不重复提交回复。'); }
+    if (state.pc !== pc || state.epoch !== epoch) return;
+    state.signals++; counters.answerSent++; counters.candidatesApplied = counters.candidatesReceived;
+    state.lastAttempt = state.attempt; rememberPair();
+    log('完整回复已一次提交；手机没有建立云端 WebSocket。');
+    if (!state.ready) status('回复已提交，正在建立设备直连…');
+  }
+  async function runRound(fresh = false) {
+    if (state.roundPromise) return state.roundPromise;
+    const work = sender ? senderRound(fresh) : receiverRound(); state.roundPromise = work;
+    try { await work; } finally { if (state.roundPromise === work) state.roundPromise = null; updateButtons(); }
   }
   function progress(data) {
     if (!sender) state.receiving = true;
@@ -19207,23 +19189,18 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
   }
   function linkReady(pc, dc) {
-    if (state.pc !== pc || state.dc !== dc || state.ready) return;
-    state.ready = state.everReady = true; state.transferFailed = false; state.retries = state.signalRetries = 0; state.pairWaitStarted = 0; state.lastPong = Date.now();
-    if (!sender) setScanStatus('');
-    clearInterval(state.signalHeartbeatTimer); state.signalHeartbeatTimer = null;
-    clearTimeout(state.connectTimer); state.connectTimer = null;
+    if (state.pc !== pc || state.dc !== dc || state.ready || !activeWindow()) return;
+    state.ready = state.everReady = true; state.transferFailed = false; state.lastPong = Date.now();
+    if (!sender) { state.lastAttempt = state.attempt; setScanStatus(''); }
+    dropSignal(); state.windowEnd = 0;
     status(sender ? '手机已连接，可以发送当前谱面。' : '已连接电脑', 'ok');
-    log('DataChannel 双向确认通过，谱面数据通过设备直传。');
-    rememberPair();
-    diagnostics().catch(() => {}); updateButtons(); dismissAfterSuccess();
-    state.closeSignalTimer = setTimeout(() => {
-      if (state.pc === pc && state.ready) { dropSignal(); log('云端信令已关闭，后续心跳和数据使用直连。'); }
-    }, 1200);
+    log('DataChannel 双向确认通过，已关闭云端等待；心跳和谱面均走设备直连。');
+    rememberPair(); diagnostics().catch(() => {}); updateButtons(); dismissAfterSuccess();
     if (sender) state.heartbeatTimer = setInterval(() => {
       if (!state.ready || state.dc !== dc || document.hidden) return;
-      if (Date.now() - state.lastPong > 60000) { failPeer('手机可能已切到后台，正在尝试恢复；回到 CPT 后可再次发送。'); return; }
-      try { dc.send(JSON.stringify({ op: 'ping' })); } catch (_) { failPeer('直连已断开。'); }
-    }, 20000);
+      if (Date.now() - state.lastPong > 60000) { failPeer('手机可能已切后台，直连已暂停。'); return; }
+      try { dc.send(JSON.stringify({op:'ping'})); } catch (_) { failPeer('直连已断开。'); }
+    },20000);
   }
   function attachChannel(dc, pc) {
     if (state.pc !== pc) { dc.close(); return; }
@@ -19284,8 +19261,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           if (data.op === 'link-confirm-ack' && sender && pc.ctPeerHello) { linkReady(pc, dc); return; }
           if (data.op === 'ping') { dc.send(JSON.stringify({ op: 'pong' })); return; }
           if (data.op === 'pong') { state.lastPong = Date.now(); return; }
-          if (data.op === 'bye') { await shutdown(false); status('对端已解除配对'); return; }
-          if (!state.ready) throw new Error('设备尚未确认连接，暂不能接收谱面。');
+          if (data.op === 'bye-ack') { if (state.byeAckResolve) state.byeAckResolve(); return; }
+          if (data.op === 'bye') { await shutdown(false); return; }
+          if (!state.ready || state.stopped) throw new Error('设备尚未确认连接，暂不能接收谱面。');
           if (data.op === 'file-start') state.startedAt = performance.now();
           await pipe.receive(data);
         } else { await pipe.receive(value); }
@@ -19317,52 +19295,24 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
   }
   async function createRoom() {
-    if (!sender) return;
+    if (!sender || state.roundPromise || state.busy || state.sending || state.closing) return;
     if (state.room && !state.stopped) await shutdown(true);
-    state.room = ''; state.key = ''; state.client = ''; state.peerConnection = ''; state.pending.clear();
-    $('pairPanel').hidden = true; $('pairLink').value = ''; $('qr').innerHTML = '';
-    state.stopped = false; state.epoch++; state.busy = true; updateButtons();
-    state.pairWaitStarted = 0; state.signalRetries = 0; state.retries = 0; state.everReady = false;
-    for (const key of Object.keys(counters)) counters[key] = 0;
-    try {
-      state.endpoint = endpointUrl($('endpoint').value.trim()); $('endpoint').value = state.endpoint;
-      const mobile = new URL($('receiverURL').value.trim());
-      if (mobile.protocol !== 'https:' || mobile.username || mobile.password) throw new Error('请填写已部署新版 CPT 的完整 HTTPS 网址。');
-      state.manualPeerIP = CetMdnsDiagnostic.privateIPv4($('peerIP').value);
-      const urls = $('stun').value.split(/[\s,]+/).filter(Boolean);
-      if (urls.length > 2 || urls.some(url => !/^stun:[a-z0-9.\-\[\]:]+$/i.test(url))) throw new Error('STUN 地址格式不正确；也可以留空。');
-      state.client = CetTransfer.newId();
-      status('正在创建配对连接…');
-      await post({ action: 'hello' });
-      const room = await post({ action: 'create', installToken: config.installToken, client: state.client, iceUrls: urls });
-      state.room = room.room; state.key = room.senderKey; state.expiresAt = room.expiresAt;
-      mobile.hash = new URLSearchParams({ ct: '1', room: room.room, key: room.receiverKey, endpoint: state.endpoint }).toString();
-      $('pairLink').value = mobile.href;
-      const qr = qrcode(0, 'M'); qr.addData(mobile.href); qr.make();
-      $('qr').innerHTML = qr.createSvgTag({ cellSize: 5, margin: 20, scalable: true });
-      $('pairPanel').hidden = false;
-      $('expires').textContent = '配对有效至 ' + new Date(room.expiresAt).toLocaleString() + '，仅绑定一台接收设备。';
-      rememberPair();
-      await connectSignal();
-    } finally { state.busy = false; updateButtons(); }
+    return runRound(true);
   }
   async function reconnect() {
-    if (!state.room || state.stopped || state.suspended) return;
-    clearTimeout(state.retryTimer); state.retryTimer = null;
-    dropPeer(); dropSignal(); state.peerConnection = ''; state.pending.clear();
-    status('正在重新建立配对信令…'); await connectSignal();
+    if (!state.room || state.stopped || state.roundPromise || state.closing) return state.roundPromise;
+    return runRound(false);
   }
   async function sendCurrent() {
-    if (state.busy) return;
+    if (state.busy || state.sending || state.closing) return;
     if (!canSend()) { openPanel(); status('请先在 CET 打开或新建谱面。', 'bad'); return; }
     if (!state.room || state.stopped) { openPanel(); status('请先创建二维码，让手机扫码连接。'); return; }
-    state.busy = true; state.startedAt = performance.now(); updateButtons();
+    state.sending = true; state.startedAt = performance.now(); updateButtons();
     try {
       if (!state.ready) {
         openPanel();
-        await reconnect();
-        const deadline = Date.now() + 35000;
-        while (!state.ready && !state.stopped && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100));
+        if (!activeWindow()) await reconnect();
+        while (!state.ready && !state.stopped && activeWindow()) await new Promise(resolve => setTimeout(resolve,100));
         if (!state.ready) throw new Error('手机尚未连接。请让 CPT 保持前台，或在“连接帮助”中指定局域网 IP 后重试。');
       }
       const pipe = state.pipe;
@@ -19382,30 +19332,43 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       $('result').textContent = error.message; log(error.message);
       if (!state.stopped) status('发送失败：' + error.message, 'bad');
     }
-    finally { state.busy = false; updateButtons(); }
+    finally { state.sending = false; updateButtons(); }
   }
   async function shutdown(closeRoom) {
-    state.stopped = true; state.suspended = false; state.epoch++; state.receiving = false; state.transferFailed = false;
-    clearPhotoRequest();
-    cancelScan('连接已结束，相机已关闭。');
-    clearTimeout(state.retryTimer); state.retryTimer = null;
-    try { if (state.dc && state.dc.readyState === 'open') state.dc.send(JSON.stringify({ op: 'bye' })); } catch (_) {}
-    dropPeer(); dropSignal();
-    for (const controller of state.controllers) controller.abort(); state.controllers.clear();
-    clearPair();
-    if (!sender) {
-      try {
-        const current = new URL(location.href);
-        if (new URLSearchParams(current.hash.slice(1)).get('ct') === '1') {
-          current.hash = '';
-          if (typeof history !== 'undefined' && history.replaceState) history.replaceState(null, '', current.href);
+    if (state.closing) return;
+    const hadPair = Boolean(state.room && !state.stopped), oldIdentity = identity();
+    if (!hadPair) return;
+    state.closing = true; state.busy = true; state.stopped = true; state.ready = false; state.suspended = false; state.paused = true;
+    state.windowEnd = 0; const epoch = ++state.epoch; state.receiving = false; state.transferFailed = false;
+    clearPhotoRequest(); cancelScan('连接已结束，相机已关闭。'); clearPair(); updateButtons();
+    try {
+      const channel = state.dc;
+      if (channel && channel.readyState === 'open') {
+        if (closeRoom) {
+          await new Promise(resolve => {
+            const timer = setTimeout(resolve,300);
+            state.byeAckResolve = () => { clearTimeout(timer); resolve(); };
+            try { channel.send(JSON.stringify({op:'bye'})); } catch (_) { clearTimeout(timer); resolve(); }
+          });
+          state.byeAckResolve = null;
+        } else {
+          try { channel.send(JSON.stringify({op:'bye-ack'})); } catch (_) {}
+          // Let the peer consume the acknowledgement before closing its transport.
+          await new Promise(resolve=>setTimeout(resolve,50));
         }
-      } catch (_) { log('未能清理地址栏中的旧配对链接。'); }
-    }
-    if (closeRoom && state.room) {
-      try { await post({ action: 'close', ...identity() }); } catch (error) { log('房间清理未完成：' + error.message); }
-    }
-    status('已解除配对'); updateButtons();
+      }
+      if (state.epoch !== epoch) return;
+      dropPeer(); dropSignal(); abortPosts();
+      if (!sender) {
+        try { const current = new URL(location.href);if (new URLSearchParams(current.hash.slice(1)).get('ct') === '2') {
+          current.hash = ''; if (typeof history !== 'undefined' && history.replaceState) history.replaceState(null,'',current.href);
+        }} catch (_) { log('未能清理地址栏中的旧配对链接。'); }
+      }
+      if (closeRoom) {
+        try { await post({action:'close',...oldIdentity}); } catch (error) { log('云端配对清理未完成：'+error.message); }
+      }
+      if (state.epoch === epoch) status('已解除配对');
+    } finally { state.closing = false; state.busy = false; updateButtons(); }
   }
   function copyText(text, button) {
     const fallback = () => {
@@ -19425,7 +19388,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   $('create').addEventListener('click', () => createRoom().catch(showError));
   $('launch').addEventListener('click', () => {
     if (sender && state.room && !state.stopped && canSend()) void sendCurrent();
-    else { openPanel(); if (state.room && !state.ready && !state.stopped && !state.ws) void reconnect().catch(showError); }
+    else openPanel();
   });
   $('close').addEventListener('click', closePanel);
   $('overlay').addEventListener('click', event => { if (event.target === $('overlay')) closePanel(); });
@@ -19437,12 +19400,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     try {
       state.manualPeerIP = CetMdnsDiagnostic.privateIPv4($('peerIP').value);
       $('peerIP').value = state.manualPeerIP;
-      const saved = rememberPair(); state.retries = state.signalRetries = 0; state.pairWaitStarted = 0;
+      const saved = rememberPair();
       if (state.room && !state.stopped) void reconnect().catch(showError);
       else status($('remember').checked ? saved ? 'IP 已应用并记住，可扫码配对。' : 'IP 已应用于本页，但浏览器未能保存。' : 'IP 已应用于本页，可扫码配对；未开启记住功能。');
     } catch (error) { showError(error); }
   });
-  $('reconnect').addEventListener('click', () => { state.retries = state.signalRetries = 0; state.pairWaitStarted = 0; reconnect().catch(showError); });
+  $('reconnect').addEventListener('click', () => { void reconnect().catch(showError); });
   $('stunPreset').addEventListener('click', () => { $('stun').value = 'stun:stun.cloudflare.com:3478'; });
   $('stunClear').addEventListener('click', () => { $('stun').value = ''; });
   $('stop').addEventListener('click', () => shutdown(true).catch(showError));
@@ -19476,33 +19439,29 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   }
   window.addEventListener('cet2cpt-projectchange', updateButtons);
   window.CET2CPT = Object.freeze({ open: openPanel, close: closePanel, send: sendCurrent, refresh: updateButtons,
-    readState: () => ({ role: config.role, connected: state.ready, busy: state.busy || state.receiving || state.incomingBusy || state.joining, scanning: Boolean(state.scanTask), paired: Boolean(state.room && !state.stopped) }) });
+    readState: () => ({ role: config.role, connected: state.ready, busy: state.busy || state.sending || state.receiving || state.incomingBusy || state.joining, scanning: Boolean(state.scanTask), paired: Boolean(state.room && !state.stopped), paused: state.paused, remainingMs: Math.max(0,state.windowEnd-performance.now()), heartbeats: state.roundBeats, httpCalls: state.calls }) });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) cancelScan('页面进入后台，相机已关闭。');
     updateButtons();
     if (!document.hidden && state.pendingPhoto) {
-      const pending = state.pendingPhoto; state.pendingPhoto = null; void readPhoto(pending.file, pending.request);
+      const pending = state.pendingPhoto; state.pendingPhoto = null; void readPhoto(pending.file,pending.request);
     }
-    if (document.hidden || state.stopped || !state.room) return;
+    if (document.hidden || state.stopped) return;
     if (state.ready && state.dc && state.dc.readyState === 'open') {
-      state.lastPong = Date.now();
-      try { state.dc.send(JSON.stringify({ op: 'ping' })); } catch (_) { reconnect().catch(showError); }
-    } else if (state.everReady || !state.ws) { state.retries = state.signalRetries = 0; state.pairWaitStarted = 0; reconnect().catch(showError); }
+      state.lastPong = Date.now();try { state.dc.send(JSON.stringify({op:'ping'})); } catch (_) { failPeer('直连已断开。'); }
+    } else if (state.windowEnd && !activeWindow() && !state.paused) pauseRound('本轮等待已结束，请手动重新连接。');
+    // Merely returning to a tab must not reset the window or spend another RPC.
   });
-  window.addEventListener('online', () => { if (state.room && !state.ready && !state.stopped) reconnect().catch(showError); });
+  window.addEventListener('online', updateButtons);
   window.addEventListener('pagehide', () => {
-    clearPhotoRequest();
-    cancelScan('页面已离开，相机已关闭。');
+    clearPhotoRequest(); cancelScan('页面已离开，相机已关闭。');
     if (state.stopped || !state.room) return;
-    // 页面暂停 / 刷新不等于用户主动结束，保留房间供恢复时重新握手。
-    state.suspended = true;
-    clearTimeout(state.retryTimer); state.retryTimer = null;
-    dropPeer(); dropSignal();
-    for (const controller of state.controllers) controller.abort(); state.controllers.clear();
+    state.suspended = true; state.paused = true; state.windowEnd = 0; state.epoch++;
+    dropPeer(); dropSignal(); abortPosts();
   });
   window.addEventListener('pageshow', event => {
     if (event.persisted && state.room && !state.stopped) {
-      state.suspended = false; state.retries = 0; reconnect().catch(showError);
+      state.suspended = false; status('配对已记住。请先在电脑重新连接，再在手机重试。'); updateButtons();
     }
   });
   $('senderPanel').hidden = !sender; $('receiverPanel').hidden = sender; $('sendPanel').hidden = !sender;
@@ -19523,7 +19482,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   let hasPairLink = false;
   if (!sender) {
     const hash = new URLSearchParams(location.hash.slice(1));
-    if (hash.get('ct') === '1') {
+    if (hash.get('ct') === '2') {
       hasPairLink = true; openPanel();
       try {
         state.room = hash.get('room') || ''; state.key = hash.get('key') || '';
@@ -19541,12 +19500,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         /^[a-f0-9]{48}$/.test(saved.key || '') && /^[a-f0-9]{32}$/.test(saved.client || '')) {
       try {
         state.endpoint = endpointUrl(saved.endpoint); state.room = saved.room; state.key = saved.key;
-        state.client = saved.client; state.expiresAt = saved.expiresAt;
+        state.client = saved.client; state.expiresAt = saved.expiresAt; state.lastAttempt = saved.lastAttempt || ''; state.receiverKey = /^[a-f0-9]{48}$/.test(saved.receiverKey || '') ? saved.receiverKey : '';
         const ip = preferences && typeof preferences.peerIP === 'string' ? preferences.peerIP : saved.peerIP || '';
         try { state.manualPeerIP = CetMdnsDiagnostic.privateIPv4(ip); }
         catch (_) { state.manualPeerIP = ''; log('原配对中的 IP 无效，已清空，可重新填写。'); }
         $('endpoint').value = state.endpoint; $('peerIP').value = state.manualPeerIP;
-        status('已记住配对，可恢复连接。');
+        status('配对已记住。请先在电脑重新连接，再在手机重试。');
       } catch (_) { clearPair(); }
     }
   }
@@ -19554,18 +19513,20 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   if (!window.RTCPeerConnection || !window.WebSocket || !globalThis.crypto || !crypto.getRandomValues) {
     status('当前浏览器缺少直连所需能力，请换用支持 WebRTC 的浏览器。', 'bad'); $('create').disabled = true; return;
   }
-  if (!sender && state.room) {
-    status('正在连接电脑…');
-    const startupEpoch = state.epoch;
-    (async () => {
-      const deadline = Date.now() + 45000;
-      while (!globalThis.ChainPhyT && !state.stopped && startupEpoch === state.epoch && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100));
-      if (startupEpoch !== state.epoch) return;
-      if (!globalThis.ChainPhyT) throw new Error('CPT 尚未启动完成，请检查页面提示后重试。');
-      if (!state.stopped) await connectSignal();
-    })().catch(showError);
-  } else if (!sender) {
-    status('等待连接');
+  if (!sender && state.room && hasPairLink) {
+    const previous = readStored(storageKey);
+    if (previous && previous.room === state.room && previous.lastAttempt) {
+      state.lastAttempt = previous.lastAttempt; status('配对已记住。请先在电脑重新连接，再在手机重试。');
+    } else {
+      const startupEpoch = state.epoch;
+      (async () => {
+        const until = Date.now()+15000;
+        while (!globalThis.ChainPhyT && !state.stopped && startupEpoch===state.epoch && Date.now()<until) await new Promise(resolve=>setTimeout(resolve,100));
+        if (state.stopped || startupEpoch!==state.epoch) return;
+        if (!globalThis.ChainPhyT) throw new Error('CPT 尚未准备好，请加载完成后手动重试。');
+        await runRound();
+      })().catch(showError);
+    }
   }
 })();
 
